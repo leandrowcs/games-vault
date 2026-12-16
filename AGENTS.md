@@ -40,4 +40,20 @@ Atue como engenheiro full-stack sênior para uma PWA pessoal de jogos. Stack pla
 
 ## Comandos
 
-Os comandos definitivos serão registrados no `package.json` quando o app for inicializado. Não presuma que scripts ou dependências já existem.
+Frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+npm run lint
+npm run test:run
+npm run build
+```
+
+Regras Firestore (requer Firebase CLI):
+
+```powershell
+cd frontend
+npm run test:rules
+```

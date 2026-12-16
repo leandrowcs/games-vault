@@ -1,0 +1,61 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['games-vault.svg'],
+      manifest: {
+        name: 'Games Vault',
+        short_name: 'Games Vault',
+        description: 'Organize seus jogos, missões e progresso em um só lugar.',
+        start_url: '/',
+        display: 'standalone',
+        background_color: '#151619',
+        theme_color: '#151619',
+        lang: 'pt-BR',
+        icons: [
+          { src: '/games-vault.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        navigateFallbackDenylist: [/^\/api\//],
+      },
+    }),
+  ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'firebase-auth',
+              test: /node_modules[\\/]@firebase[\\/]auth[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'firebase-firestore',
+              test: /node_modules[\\/]@firebase[\\/]firestore[\\/]/,
+              maxSize: 400_000,
+              priority: 25,
+            },
+            {
+              name: 'firebase',
+              test: /node_modules[\\/](@firebase|firebase)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor',
+              test: /node_modules/,
+              priority: 10,
+            },
+          ],
+        },
+      },
+    },
+  },
+})

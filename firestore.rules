@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function text(value, minimum, maximum) {
+      return value is string && value.size() >= minimum && value.size() <= maximum;
+    }
+
+    function nullableText(data, field, maximum) {
+      return !(field in data) || data[field] == null || text(data[field], 0, maximum);
+    }
+
+    function validGame() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'title', 'providerId', 'coverUrl', 'platforms', 'status',
+          'startedAt', 'completedAt', 'manualProgress', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && text(data.title, 1, 160)
+        && nullableText(data, 'providerId', 120)
+        && nullableText(data, 'coverUrl', 2048)
+        && data.platforms is list
+        && data.platforms.size() <= 10
+        && data.status in ['playing', 'backlog', 'paused', 'completed', 'abandoned']
+        && nullableText(data, 'startedAt', 40)
+        && nullableText(data, 'completedAt', 40)
+        && data.manualProgress is number
+        && data.manualProgress >= 0
+        && data.manualProgress <= 100
+        && text(data.notes, 0, 10000)
+        && text(data.createdAt, 1, 40)
+        && text(data.updatedAt, 1, 40);
+    }
+
+    function validReferenceUrl(data) {
+      return !('referenceUrl' in data)
+        || data.referenceUrl == null
+        || (text(data.referenceUrl, 9, 2048) && data.referenceUrl.matches('^https://.*$'));
+    }
+
+    function validMission() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'title', 'chapter', 'sortOrder', 'status', 'referenceUrl',
+          'createdAt', 'updatedAt'
+        ])
+        && text(data.title, 1, 160)
+        && nullableText(data, 'chapter', 120)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 1000000000
+        && data.status in ['pending', 'completed']
+        && validReferenceUrl(data)
+        && text(data.createdAt, 1, 40)
+        && text(data.updatedAt, 1, 40);
+    }
+
+    match /users/{uid}/games/{gameId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validGame();
+
+      match /missions/{missionId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && validMission();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
