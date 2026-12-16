@@ -25,11 +25,13 @@ npm ci
 npm run dev
 ```
 
-O cadastro manual de jogos, missões e links externos funciona sem a integração de catálogo; a busca IGDB será conectada depois da verificação de termos e atribuição. Não use credenciais da IGN: o app guarda apenas links https externos e o progresso pessoal.
+O formulário permite buscar um título no IGDB e importar nome, plataformas e capa. O cadastro manual continua disponível como fallback. Status e progresso são sempre dados pessoais do jogador. Não use credenciais da IGN: o app guarda apenas links https externos e o progresso pessoal.
 
 ## Vercel
 
-Configure o repositório pela raiz, mantenha Root Directory como `.` e adicione as seis variáveis `VITE_FIREBASE_*` de `frontend/.env.example` ao projeto. O `vercel.json` instala e compila o frontend; as regras Firestore devem ser publicadas no projeto Firebase separadamente.
+Configure o repositório pela raiz, mantenha Root Directory como `.` e adicione as seis variáveis `VITE_FIREBASE_*` de `frontend/.env.example`, além de `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET`, ao ambiente Vercel (Preview e Production). O `vercel.json` instala e compila o frontend; as regras Firestore devem ser publicadas no projeto Firebase separadamente.
+
+Para desenvolvimento local da função de busca, registre um app no Twitch Developer Console, copie o `.env.example` para `.env.local` na raiz e preencha as variáveis. A configuração Firebase deve apontar para o mesmo projeto do app. Rode `npx vercel dev` na raiz do repositório para servir o frontend e a rota `/api/games/search`; `npm run dev` dentro de `frontend` serve apenas o Vite e não executa funções Vercel. Nunca use `VITE_` nas credenciais Twitch.
 
 ## Scripts
 
@@ -49,7 +51,8 @@ npm run test:rules
 - O login do app usa exclusivamente o provedor Google; as regras também rejeitam sessões de outros provedores. O Firebase não limita o provedor Google a uma conta individual por meio de **Authorized domains**; para restringir a um endereço específico, é necessária uma allowlist adicional.
 - O cache da PWA não intercepta nem armazena respostas de APIs autenticadas; Firestore usa o cache local do SDK.
 - Valores `VITE_FIREBASE_*` são a configuração pública do app Web Firebase; não coloque service account credentials nem client secrets no frontend.
-- IGDB/Twitch será integrado por função serverless, com segredo apenas no servidor, após confirmar termos e limites do provedor.
+- A busca IGDB usa uma função serverless autenticada e valida a sessão Google; o segredo Twitch fica no servidor e o token de acesso não é enviado ao navegador.
+- A aplicação exibe atribuição à IGDB. Revise termos, limites e permissões de uso de metadados e capas antes de disponibilizar o app publicamente.
 - Guias são links externos. Não há scraping, cópia de walkthrough ou automação de login.
 
 ## Plano

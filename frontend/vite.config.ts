@@ -7,7 +7,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['games-vault.svg'],
+      includeAssets: [
+        'games-vault.svg',
+        'games-vault-192.png',
+        'games-vault-512.png',
+        'games-vault-maskable-192.png',
+        'games-vault-maskable-512.png',
+      ],
       manifest: {
         name: 'Games Vault',
         short_name: 'Games Vault',
@@ -18,11 +24,14 @@ export default defineConfig({
         theme_color: '#151619',
         lang: 'pt-BR',
         icons: [
-          { src: '/games-vault.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: '/games-vault-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/games-vault-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/games-vault-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/games-vault-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

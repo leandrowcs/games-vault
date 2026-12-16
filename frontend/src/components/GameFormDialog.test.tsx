@@ -5,6 +5,19 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GameFormDialog } from './GameFormDialog'
 
+const mocks = vi.hoisted(() => ({
+  getIdToken: vi.fn().mockResolvedValue('google-id-token'),
+  searchIgdbGames: vi.fn(),
+}))
+
+vi.mock('../lib/firebase', () => ({
+  firebaseAuth: { currentUser: { getIdToken: mocks.getIdToken } },
+}))
+
+vi.mock('../services/igdb', () => ({
+  searchIgdbGames: mocks.searchIgdbGames,
+}))
+
 describe('GameFormDialog', () => {
   let root: Root
   let container: HTMLDivElement
@@ -13,6 +26,7 @@ describe('GameFormDialog', () => {
   let close: ReturnType<typeof vi.fn>
 
   beforeEach(() => {
+    vi.clearAllMocks()
     container = document.createElement('div')
     document.body.append(container)
     root = createRoot(container)
@@ -50,5 +64,50 @@ describe('GameFormDialog', () => {
     expect(showModal).toHaveBeenCalledTimes(1)
     expect(close).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('fills game metadata from a selected catalog result', async () => {
+    mocks.searchIgdbGames.mockResolvedValue([{
+      providerId: '123',
+      title: 'Hollow Knight',
+      coverUrl: 'https://images.igdb.com/cover.jpg',
+      platforms: ['PC', 'Nintendo Switch'],
+    }])
+    const onSaveGame = vi.fn().mockResolvedValue(undefined)
+
+    await act(async () => {
+      root.render(<GameFormDialog busy={false} onClose={onClose} onSave={onSaveGame} />)
+    })
+
+    const searchInput = container.querySelector<HTMLInputElement>('.catalog-search input')
+    const searchForm = container.querySelector<HTMLFormElement>('.catalog-search-form')
+    expect(searchInput).not.toBeNull()
+    expect(searchForm).not.toBeNull()
+
+    await act(async () => {
+      const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      valueSetter?.call(searchInput, 'Hollow Knight')
+      searchInput?.dispatchEvent(new Event('input', { bubbles: true }))
+      searchForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(mocks.searchIgdbGames).toHaveBeenCalledWith('Hollow Knight', 'google-id-token')
+    const resultButton = container.querySelector<HTMLButtonElement>('.catalog-result')
+    expect(resultButton).not.toBeNull()
+    await act(async () => resultButton?.click())
+
+    const titleInput = container.querySelector<HTMLInputElement>('.dialog-form .form-field input')
+    const platformInput = container.querySelectorAll<HTMLInputElement>('.dialog-form .form-field input')[1]
+    expect(titleInput?.value).toBe('Hollow Knight')
+    expect(platformInput?.value).toBe('PC, Nintendo Switch')
+
+    const saveForm = container.querySelector<HTMLFormElement>('.dialog-form')
+    await act(async () => saveForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    expect(onSaveGame).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Hollow Knight',
+      providerId: '123',
+      coverUrl: 'https://images.igdb.com/cover.jpg',
+      platforms: ['PC', 'Nintendo Switch'],
+    }))
   })
 })
