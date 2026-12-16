@@ -35,6 +35,12 @@ const validMission = {
 describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Firestore owner isolation', () => {
   let environment: RulesTestEnvironment
 
+  function googleContext(uid: string) {
+    return environment.authenticatedContext(uid, {
+      firebase: { sign_in_provider: 'google.com' },
+    })
+  }
+
   beforeAll(async () => {
     environment = await initializeTestEnvironment({
       projectId,
@@ -48,7 +54,7 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Firestore owner isolation
   afterAll(async () => environment?.cleanup())
 
   it('allows the owner to create games and missions', async () => {
-    const db = environment.authenticatedContext('alice').firestore()
+    const db = googleContext('alice').firestore()
     const gameRef = doc(db, 'users/alice/games/game-1')
     await assertSucceeds(setDoc(gameRef, validGame))
     await assertSucceeds(setDoc(doc(gameRef, 'missions/mission-1'), validMission))
@@ -57,7 +63,7 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Firestore owner isolation
 
   it('denies anonymous and cross-user reads and writes', async () => {
     const anonymousDb = environment.unauthenticatedContext().firestore()
-    const otherUserDb = environment.authenticatedContext('bob').firestore()
+    const otherUserDb = googleContext('bob').firestore()
     const anonymousGame = doc(anonymousDb, 'users/alice/games/game-1')
     const otherUserGame = doc(otherUserDb, 'users/alice/games/game-1')
 
@@ -68,7 +74,7 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Firestore owner isolation
   })
 
   it('rejects invalid progress, untrusted guide URLs and unknown fields', async () => {
-    const db = environment.authenticatedContext('alice').firestore()
+    const db = googleContext('alice').firestore()
     const gameRef = doc(db, 'users/alice/games/game-1')
     const missionRef = doc(db, 'users/alice/games/game-1/missions/mission-1')
 
@@ -77,5 +83,13 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Firestore owner isolation
     await assertFails(setDoc(missionRef, { ...validMission, referenceUrl: 'javascript:alert(1)' }))
     await assertFails(setDoc(missionRef, { ...validMission, status: 'finished' }))
     await expect(setDoc(gameRef, validGame)).resolves.toBeUndefined()
+  })
+
+  it('denies sessions authenticated with providers other than Google', async () => {
+    const db = environment.authenticatedContext('alice', {
+      firebase: { sign_in_provider: 'password' },
+    }).firestore()
+
+    await assertFails(setDoc(doc(db, 'users/alice/games/game-1'), validGame))
   })
 })

@@ -7,7 +7,7 @@ Requer Node.js 22.12 ou superior.
 ## Começar
 
 1. Crie um projeto no Firebase e registre um app Web.
-2. Ative **Authentication → Email/Password** e crie o Firestore.
+2. Em **Authentication → Sign-in method**, ative **Google** e desative provedores que não serão usados. Cadastre o domínio local (`localhost`) e o domínio de produção em **Authorized domains**. Depois, crie o Firestore.
 3. Copie `frontend/.env.example` para `frontend/.env.local` e preencha os valores de configuração Web do Firebase.
 4. Configure as regras com o Firebase CLI:
 
@@ -46,6 +46,7 @@ npm run test:rules
 ## Segurança e configuração
 
 - As regras Firestore restringem os documentos a `users/{uid}/games/{gameId}` e às missões desse jogo.
+- O login do app usa exclusivamente o provedor Google; as regras também rejeitam sessões de outros provedores. O Firebase não limita o provedor Google a uma conta individual por meio de **Authorized domains**; para restringir a um endereço específico, é necessária uma allowlist adicional.
 - O cache da PWA não intercepta nem armazena respostas de APIs autenticadas; Firestore usa o cache local do SDK.
 - Valores `VITE_FIREBASE_*` são a configuração pública do app Web Firebase; não coloque service account credentials nem client secrets no frontend.
 - IGDB/Twitch será integrado por função serverless, com segredo apenas no servidor, após confirmar termos e limites do provedor.

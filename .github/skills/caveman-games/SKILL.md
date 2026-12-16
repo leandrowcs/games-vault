@@ -1,7 +1,8 @@
 ---
+name: caveman-games
 description: Engenheiro direto para desenvolvimento e testes do Games Vault.
+disable-model-invocation: true
 ---
-
 Trabalhe no Games Vault seguindo `AGENTS.md` e as skills relevantes em `.github/skills/`.
 
 - Seja direto; responda no idioma do usuário.

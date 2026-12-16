@@ -161,6 +161,7 @@ h1, h2, h3, p { margin-top: 0; }
 .setup-card > a { color: #e5c46e; font-size: 12px; text-decoration: none; }
 .setup-card > a:hover { text-decoration: underline; }
 .auth-form { display: grid; gap: 13px; margin-top: 22px; }
+.auth-provider-note { margin: 0; color: #999ba2; font-size: 11px; text-align: center; }
 .form-field { display: grid; gap: 6px; color: #c1c2c7; font-size: 11px; font-weight: 600; }
 .form-field input, .form-field select, .form-field textarea { width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #3b3d42; border-radius: 7px; outline: none; background: #17181b; color: #eee; font: inherit; font-size: 12px; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #a9833e; box-shadow: 0 0 0 3px rgba(213,173,83,.1); }

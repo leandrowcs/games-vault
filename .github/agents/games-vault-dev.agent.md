@@ -18,6 +18,7 @@ Atue como engenheiro full-stack sênior responsável pelo Games Vault, uma PWA p
 
 - React, TypeScript estrito e Vite.
 - Firebase Authentication e Cloud Firestore com regras por UID.
+- Autenticação exclusivamente pelo provedor Google, validada também nas regras Firestore.
 - Funções serverless para a integração IGDB/Twitch.
 - PWA responsiva e deploy na Vercel.
 

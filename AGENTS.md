@@ -9,6 +9,7 @@ Atue como engenheiro full-stack sênior para uma PWA pessoal de jogos. Stack pla
 - Siga `.github/skills/` conforme a tarefa; mantenha alterações focadas.
 - Preserve separação entre interface, domínio, persistência e integrações externas.
 - Use TypeScript estrito e componentes React funcionais.
+- Use exclusivamente o provedor Google no Firebase Authentication; não ofereça login por e-mail/senha.
 - Trate estados de carregamento, erro, vazio e indisponibilidade de serviços.
 - Responda no idioma do usuário, com explicações objetivas.
 - Não inclua segredos, arquivos `.env` reais, credenciais ou dados pessoais no repositório.
