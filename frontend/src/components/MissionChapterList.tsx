@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { Mission } from '../types/game'
 import type { MissionChapter } from '../utils/missionChapters'
+import { MissionCategoryIcon } from './MissionCategoryIcon'
 
 interface MissionChapterListProps {
   chapters: readonly MissionChapter[]
@@ -52,9 +53,19 @@ export function MissionChapterList({ chapters, renderMission }: MissionChapterLi
                 <span style={{ width: `${chapter.percentage}%` }} />
               </div>
             </div>
-            <ul className="mission-list" id={`${chapterId}-missions`} aria-label={`Missões de ${chapter.label}`} hidden={!expanded}>
-              {chapter.missions.map((mission, index) => renderMission(mission, index, chapter.missions))}
-            </ul>
+            <div className="mission-chapter-categories" id={`${chapterId}-missions`} hidden={!expanded}>
+              {chapter.categories.map((category) => (
+                <section className="mission-chapter-category" key={category.category} aria-labelledby={`${chapterId}-${category.category}-heading`}>
+                  <div className="mission-chapter-category-heading">
+                    <h5 className="category-label" id={`${chapterId}-${category.category}-heading`}><MissionCategoryIcon category={category.category} /><span>{category.label}</span></h5>
+                    <span>{category.completed}/{category.total} concluídas</span>
+                  </div>
+                  <ul className="mission-list" aria-label={`${category.label} — ${chapter.label}`}>
+                    {category.missions.map((mission, index) => renderMission(mission, index, category.missions))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           </section>
         )
       })}

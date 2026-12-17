@@ -8,6 +8,9 @@
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
+  font-size: 18px;
+
+  --radius: 10px;
 
   --color-bg: #0b111b;
   --color-panel: #141d2a;

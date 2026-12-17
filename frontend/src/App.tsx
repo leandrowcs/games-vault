@@ -12,6 +12,7 @@ import { createLibraryBackup } from './utils/libraryBackup'
 import { GameDetailsDialog } from './components/GameDetailsDialog'
 import { GameFormDialog } from './components/GameFormDialog'
 import { SignInScreen } from './components/SignInScreen'
+import { WelcomeDecoration } from './components/WelcomeDecoration'
 import './App.css'
 
 type View = 'overview' | 'library'
@@ -170,7 +171,7 @@ function App() {
               <h1>{view === 'overview' ? 'Sua jornada, em um só lugar.' : 'Minha biblioteca'}</h1>
               <p className="page-subtitle">Acompanhe seus jogos, missões e cada conquista no seu ritmo.</p>
             </div>
-            <div className="welcome-decoration" aria-hidden="true"><Gamepad2 size={54} /></div>
+            <WelcomeDecoration />
           </section>
 
           {actionError && (

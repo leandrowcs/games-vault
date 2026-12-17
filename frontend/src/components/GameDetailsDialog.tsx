@@ -7,6 +7,7 @@ import { parseMissionImport } from '../utils/missionImport'
 import { getMissionChapters } from '../utils/missionChapters'
 import { getCategoryProgress, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
+import { MissionCategoryIcon } from './MissionCategoryIcon'
 
 interface GameDetailsDialogProps {
   game: Game
@@ -186,7 +187,8 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   }
 
   async function moveMission(mission: Mission, direction: -1 | 1) {
-    const sorted = missionChapters.find((chapter) => chapter.missions.some((item) => item.id === mission.id))?.missions ?? []
+    const chapter = missionChapters.find((item) => item.missions.some((itemMission) => itemMission.id === mission.id))
+    const sorted = chapter?.categories.find((item) => item.category === mission.category)?.missions ?? []
     const currentIndex = sorted.findIndex((item) => item.id === mission.id)
     const neighbor = sorted[currentIndex + direction]
     if (!neighbor) return
@@ -347,7 +349,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           <div className="mission-category-progress" aria-label="Progresso por categoria">
             {categoryProgress.map((item) => (
               <div className="category-progress-item" key={item.category}>
-                <div><span>{item.label}</span><strong>{item.completed}/{item.total} · {item.percentage}%</strong></div>
+                <div><span className="category-label"><MissionCategoryIcon category={item.category} /><span>{item.label}</span></span><strong>{item.completed}/{item.total} · {item.percentage}%</strong></div>
                 <div className="progress-track" role="progressbar" aria-label={`${item.label}: ${item.percentage}%`} aria-valuenow={item.percentage} aria-valuemin={0} aria-valuemax={100}>
                   <span style={{ width: `${item.percentage}%` }} />
                 </div>
@@ -383,7 +385,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                     />
                     <span className="mission-copy">
                       <span className="mission-name">{mission.title}</span>
-                      <span className="mission-category-label">{getMissionCategoryLabel(mission.category)} · {getMissionStatusLabel(mission.status)}</span>
+                      <span className="mission-category-label"><MissionCategoryIcon category={mission.category} size={14} /><span>{getMissionCategoryLabel(mission.category)} · {getMissionStatusLabel(mission.status)}</span></span>
                       {mission.chapter && <span className="mission-caption">{mission.chapter}</span>}
                       {mission.referenceUrl && safeHttpsUrl(mission.referenceUrl) && (
                         <button className="reference-link" onClick={() => openMissionGuide(mission)} type="button">

@@ -1,10 +1,15 @@
 import type { Mission } from '../types/game'
-import { getProgress } from './progress'
+import { getCategoryProgress, getProgress, type CategoryProgress } from './progress'
+
+export interface MissionChapterCategory extends CategoryProgress {
+  missions: Mission[]
+}
 
 export interface MissionChapter {
   key: string
   label: string
   missions: Mission[]
+  categories: MissionChapterCategory[]
   completed: number
   percentage: number
 }
@@ -22,6 +27,10 @@ export function getMissionChapters(missions: readonly Mission[]): MissionChapter
     key: chapter,
     label: chapter || 'Sem capítulo',
     missions: chapterMissions,
+    categories: getCategoryProgress(chapterMissions).map((category) => ({
+      ...category,
+      missions: chapterMissions.filter((mission) => mission.category === category.category),
+    })),
     completed: chapterMissions.filter((mission) => mission.status === 'completed').length,
     percentage: getProgress(chapterMissions, 0),
   }))
