@@ -11,6 +11,7 @@ import { getProgress } from './utils/progress'
 import { createLibraryBackup } from './utils/libraryBackup'
 import { GameDetailsDialog } from './components/GameDetailsDialog'
 import { GameFormDialog } from './components/GameFormDialog'
+import { GameArtwork } from './components/GameArtwork'
 import { SignInScreen } from './components/SignInScreen'
 import { WelcomeDecoration } from './components/WelcomeDecoration'
 import './App.css'
@@ -311,28 +312,10 @@ function StatCard({ label, value, detail, icon, accent = false }: {
 }
 
 function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: () => void }) {
-  const [coverFailed, setCoverFailed] = useState(false)
   const progress = getProgress(game.missions, game.manualProgress)
-  const statusLabel = gameStatuses.find((status) => status.id === game.status)?.label ?? 'Backlog'
   return (
     <article className="game-card">
-      <button className={`game-art art-tone-${index % 4}`} onClick={onOpen} type="button" aria-label={`Abrir ${game.title}`}>
-        {game.coverUrl && !coverFailed ? (
-          <img
-            src={game.coverUrl}
-            alt=""
-            loading={index < 3 ? 'eager' : 'lazy'}
-            onError={() => setCoverFailed(true)}
-          />
-        ) : (
-          <span className="art-placeholder">
-            <Gamepad2 size={34} />
-            <span>{coverFailed ? 'CAPA INDISPONÍVEL' : <>GAMES<br />VAULT</>}</span>
-          </span>
-        )}
-        <span className={`status-badge status-${game.status}`}>{statusLabel}</span>
-        <span className="art-open" aria-hidden="true">↗</span>
-      </button>
+      <GameArtwork game={game} index={index} onOpen={onOpen} />
       <div className="game-card-body">
         <div className="game-title-row">
           <button className="game-title" onClick={onOpen} type="button">{game.title}</button>

@@ -50,6 +50,20 @@ describe('mission import confirmation', () => {
     await act(async () => element<HTMLFormElement>('.mission-import form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
   }
 
+  function importFile(contents = json, name = 'missions.json') {
+    const file = new File([contents], name, { type: 'application/json' })
+    Object.defineProperty(file, 'text', { value: vi.fn().mockResolvedValue(contents) })
+    return file
+  }
+
+  async function selectFile(file: File) {
+    await act(async () => {
+      const input = element<HTMLInputElement>('.mission-import input[type="file"]')
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] })
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+
   beforeEach(async () => {
     vi.clearAllMocks()
     mocks.importMissions.mockResolvedValue({ imported: 1, skipped: 0 })
@@ -130,5 +144,55 @@ describe('mission import confirmation', () => {
     await act(async () => confirmation().dispatchEvent(new Event('cancel', { cancelable: true })))
     expect(confirmation().open).toBe(true)
     await act(async () => complete({ imported: 1, skipped: 0 }))
+  })
+
+  it('reads a JSON file locally and saves only the reviewed missions after confirmation', async () => {
+    await selectFile(importFile('\uFEFF' + json, 'missões.JSON'))
+    expect(element<HTMLTextAreaElement>('.mission-import textarea').value).toBe(json)
+    expect(element<HTMLInputElement>('.mission-import input[type="file"]').value).toBe('')
+    expect(container.textContent).toContain('missões.JSON')
+    expect(mocks.importMissions).not.toHaveBeenCalled()
+    await act(async () => element<HTMLFormElement>('.mission-import form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    expect(confirmation().textContent).toContain('Missões secundárias')
+    await act(async () => confirmButton().click())
+    expect(mocks.importMissions).toHaveBeenCalledWith('alice', 'game-1', [expect.objectContaining({ title: 'New operation', category: 'side' })])
+    expect(element<HTMLTextAreaElement>('.mission-import textarea').value).toBe('')
+    expect(container.textContent).not.toContain('missões.JSON')
+  })
+
+  it.each(['not JSON', '', 'null', '"Plain mission"', '{"missions":{}}', '{"missions":[{"title":""}]}'])('rejects invalid file contents without replacing the current checklist: %s', async (contents) => {
+    await selectFile(importFile())
+    await selectFile(importFile(contents))
+    expect(element<HTMLTextAreaElement>('.mission-import textarea').value).toBe(json)
+    expect(element<HTMLParagraphElement>('.mission-import [role="alert"]').textContent).toBeTruthy()
+    expect(mocks.importMissions).not.toHaveBeenCalled()
+    // The same filename can be selected again after correcting the file.
+    await selectFile(importFile())
+    expect(container.querySelector('.mission-import [role="alert"]')).toBeNull()
+  })
+
+  it.each(['extension', 'size'])('rejects unsupported files before reading them: %s', async (reason) => {
+    const file = importFile(json, reason === 'extension' ? 'missions.txt' : 'missions.json')
+    if (reason === 'size') Object.defineProperty(file, 'size', { value: 1024 * 1024 + 1 })
+    await selectFile(file)
+    expect(file.text).not.toHaveBeenCalled()
+    expect(element<HTMLParagraphElement>('.mission-import [role="alert"]').textContent).toContain(reason === 'size' ? '1 MB' : '.json')
+    expect(mocks.importMissions).not.toHaveBeenCalled()
+  })
+
+  it('blocks review while reading and recovers after a file read error', async () => {
+    let rejectRead: (error: Error) => void = () => undefined
+    const file = importFile()
+    vi.mocked(file.text).mockImplementation(() => new Promise((_resolve, reject) => { rejectRead = reject }))
+    await selectFile(file)
+    expect(element<HTMLButtonElement>('.mission-import button[type="submit"]').disabled).toBe(true)
+    expect(element<HTMLTextAreaElement>('.mission-import textarea').disabled).toBe(true)
+    await act(async () => element<HTMLFormElement>('.mission-import form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    expect(container.querySelector('.mission-import-confirmation')).toBeNull()
+    await act(async () => rejectRead(new Error('Read failed')))
+    expect(element<HTMLParagraphElement>('.mission-import [role="alert"]').textContent).toContain('Não foi possível ler o arquivo')
+    expect(element<HTMLButtonElement>('.mission-import button[type="submit"]').disabled).toBe(false)
+    await selectFile(importFile())
+    expect(element<HTMLTextAreaElement>('.mission-import textarea').value).toBe(json)
   })
 })

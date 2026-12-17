@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ExternalLink, Plus, Trash2, X } from 'lucide-react'
 import { addGuide, addMission, importMissions, removeGuide, removeMission, updateMission } from '../services/gameRepository'
 import type { Game, GameStatus, Guide, GuideSource, Mission, MissionCategory, MissionDraft } from '../types/game'
 import { gameStatuses, guideSources, missionCategories, missionStatuses } from '../types/game'
 import { parseMissionImport } from '../utils/missionImport'
+import { readMissionImportFile } from '../utils/missionImportFile'
 import { getMissionChapters } from '../utils/missionChapters'
 import { getCategoryProgress, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
@@ -42,6 +43,8 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   const [overrideImportCategory, setOverrideImportCategory] = useState(false)
   const [importReview, setImportReview] = useState<{ gameId: string; drafts: MissionDraft[] } | null>(null)
   const [importText, setImportText] = useState('')
+  const [importFileName, setImportFileName] = useState<string | null>(null)
+  const [readingImportFile, setReadingImportFile] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
   const [importSuccess, setImportSuccess] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -117,8 +120,29 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     }
   }
 
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file || readingImportFile || importPendingRef.current) return
+    setReadingImportFile(true)
+    setImportError(null)
+    setImportSuccess(null)
+    try {
+      const text = await readMissionImportFile(file)
+      // Validate before replacing any checklist the user already entered.
+      parseMissionImport(text, importCategory, 0, overrideImportCategory)
+      setImportText(text)
+      setImportFileName(file.name)
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'Não foi possível carregar o arquivo.')
+    } finally {
+      setReadingImportFile(false)
+    }
+  }
+
   function handleImportMissions(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (readingImportFile || importPendingRef.current) return
     setImportError(null)
     setImportSuccess(null)
     try {
@@ -140,6 +164,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
       const skipped = alreadySkipped + result.skipped
       const categories = [...new Set(missions.map((mission) => getMissionCategoryLabel(mission.category)))].join(', ')
       setImportText('')
+      setImportFileName(null)
       setImportReview(null)
       const message = result.imported > 0 ? `${result.imported} missões importadas. Categorias: ${categories}.` : 'Nenhuma missão nova foi adicionada.'
       setImportSuccess(skipped > 0 ? `${message} ${skipped} missões já existentes foram ignoradas; o progresso salvo foi mantido.` : message)
@@ -443,8 +468,14 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
         <details className="mission-import">
           <summary>Importar checklist</summary>
           <form onSubmit={handleImportMissions}>
-            <p className="form-help">Cole uma missão por linha ou um array JSON com <code>title</code>, <code>chapter</code>, <code>category</code> e <code>referenceUrl</code>. Máximo de 100 por importação.</p>
+            <p className="form-help">Selecione um arquivo JSON ou cole uma lista abaixo. O JSON pode ser um array ou um objeto com <code>missions</code>, usando <code>title</code>, <code>chapter</code>, <code>category</code> e <code>referenceUrl</code>. Máximo de 100 missões por importação.</p>
             <p className="form-help">Missões já cadastradas com o mesmo título e capítulo serão ignoradas, preservando o progresso.</p>
+            <label className="form-field">
+              Carregar arquivo JSON
+              <input type="file" accept=".json,application/json" onChange={handleImportFile} disabled={readingImportFile || importing} aria-describedby="mission-import-file-help" />
+            </label>
+            <p className="form-help" id="mission-import-file-help">Até 1 MB. O arquivo é lido apenas neste dispositivo e não fica armazenado no app. As missões só são salvas após sua confirmação.</p>
+            {(readingImportFile || importFileName) && <p className="catalog-message" role="status">{readingImportFile ? 'Lendo arquivo…' : `Arquivo “${importFileName}” carregado. Revise a importação para continuar.`}</p>}
             <label className="form-field">
               Categoria padrão
               <select value={importCategory} onChange={(event) => {
@@ -456,7 +487,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
             </label>
             <label className="form-field">
               <span className="sr-only">Lista de missões para importar</span>
-              <textarea rows={5} value={importText} onChange={(event) => setImportText(event.target.value)} placeholder={'- Primeira missão\n- Segunda missão'} required />
+              <textarea rows={5} value={importText} disabled={readingImportFile || importing} onChange={(event) => { setImportText(event.target.value); setImportFileName(null); setImportError(null); setImportSuccess(null) }} placeholder={'- Primeira missão\n- Segunda missão'} required />
             </label>
             <p className="form-help">Categorias informadas no JSON têm prioridade. A categoria padrão é usada apenas nas missões sem categoria.</p>
             <label className="mission-import-category-override">
@@ -465,7 +496,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
             </label>
             {importError && <p className="catalog-message" role="alert">{importError}</p>}
             {importSuccess && <p className="catalog-message" role="status" tabIndex={-1} ref={importFeedbackRef}>{importSuccess}</p>}
-            <button className="button button-secondary" disabled={importing} type="submit">
+            <button className="button button-secondary" disabled={importing || readingImportFile} type="submit">
               Revisar importação
             </button>
           </form>

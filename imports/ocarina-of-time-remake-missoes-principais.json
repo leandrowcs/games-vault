@@ -1,0 +1,112 @@
+{
+  "missions": [
+    {
+      "title": "Link Wakes Up Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Kokiri_Forest_Walkthrough#link-wakes-up-complete"
+    },
+    {
+      "title": "The Great Deku Tree Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/After_The_Great_Deku_Tree#the-great-deku-tree-complete"
+    },
+    {
+      "title": "Princess of Hyrule Castle Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/The_Princess_of_Hyrule_Walkthrough#princess-of-hyrule-castle-complete"
+    },
+    {
+      "title": "Spiritual Stone of Fire - Kakariko Village Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Spiritual_Stone_of_Fire_Part_2_-_Kakariko_Village_Walkthrough#spiritual-stone-of-fire-kakariko-village-complete"
+    },
+    {
+      "title": "Spiritual Stone of Fire - Goron City Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Spiritual_Stone_of_Fire_Part_3_-_Goron_City_and_the_Lost_Woods_Walkthrough#spiritual-stone-of-fire-goron-city-complete"
+    },
+    {
+      "title": "Spiritual Stone of Fire Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Dodongo_Cavern_Dungeon_Part_2_Walkthrough_-_King_Dodongo_Boss_Guide#spiritual-stone-of-fire-complete"
+    },
+    {
+      "title": "Spiritual Stone of Water - Zora Domain Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Spiritual_Stone_of_Water_-_Zora_Domain_and_Lake_Hylia_Walkthrough#spiritual-stone-of-water-zora-domain-complete"
+    },
+    {
+      "title": "Spiritual Stone of Water Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Lord_Jabu-Jabu%27s_Belly_Dungeon_Walkthrough_Part_2_-_Barinade_Boss_Guide#spiritual-stone-of-water-complete"
+    },
+    {
+      "title": "Three Spiritual Stones Complete",
+      "chapter": "Young Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Opening_the_Door_of_Time#three-spiritual-stones-complete"
+    },
+    {
+      "title": "Forest Temple Mysteries - Sacred Grove Complete",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Forest_Temple_Mysteries_-_Sacred_Grove_Walkthrough#forest-temple-mysteries-sacred-grove-complete"
+    },
+    {
+      "title": "Forest Temple Mysteries Complete",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Forest_Temple_Dungeon_Walkthrough_Part_2_-_Phantom_Ganon_Boss_Guide#forest-temple-mysteries-complete"
+    },
+    {
+      "title": "Disaster in Goron City",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Fire_Temple_Dungeon_Walkthrough_Part_3_-_Volvagia_Boss_Guide#disaster-in-goron-city"
+    },
+    {
+      "title": "Disaster in Zora Domain",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Water_Temple_Dungeon_Walkthrough_Part_3_-_Morpha_Boss_Guide#disaster-in-zora-domain"
+    },
+    {
+      "title": "Creature of Darkness",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Shadow_Temple_Dungeon_Walkthrough_Part_2_-_Bongo_Bongo_Boss_Guide#creature-of-darkness"
+    },
+    {
+      "title": "Gerudo Fortress Complete",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Missing_in_the_Desert_Part_2_-_Mirage_Desert_Walkthrough#gerudo-fortress-complete"
+    },
+    {
+      "title": "Missing in the Desert",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Spirit_Temple_Dungeon_Walkthrough_Part_3_-_Twinrova_Boss_Guide#missing-in-the-desert"
+    },
+    {
+      "title": "Awakening the Five Sages",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Spirit_Temple_Dungeon_Walkthrough_Part_3_-_Twinrova_Boss_Guide#awakening-the-five-sages"
+    },
+    {
+      "title": "Light and Darkness",
+      "chapter": "Adult Link Main Quests",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/Inside_Ganondorf%27s_Castle_Dungeon_Walkthrough_Part_2_-_Ganon_and_Ganondorf_Boss_Guide#light-and-darkness"
+    }
+  ]
+}

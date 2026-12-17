@@ -100,6 +100,8 @@ h1, h2, h3, p { margin-top: 0; }
 .game-card:hover { border-color: #315578; transform: translateY(-2px); }
 .game-art { position: relative; width: 100%; height: 142px; display: grid; place-items: center; overflow: hidden; border: 0; background: #111b29; color: #8fcfff; cursor: pointer; }
 .game-art > img { width: 100%; height: 100%; object-fit: contain; }
+.cover-recovery { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; padding: 5px 10px; }
+.cover-recovery .text-button { display: inline-flex; align-items: center; gap: 5px; }
 .art-tone-0 { background: radial-gradient(ellipse at 70% 20%, #203c5a, #172335 47%, #0c121c 100%); }
 .art-tone-1 { background: radial-gradient(ellipse at 26% 76%, #273e53, #192735 43%, #0c121c 100%); }
 .art-tone-2 { background: radial-gradient(ellipse at 70% 66%, #52303e, #28222c 46%, #0c121c 100%); }
@@ -245,6 +247,8 @@ h1, h2, h3, p { margin-top: 0; }
 .mission-list[hidden] { display: none; }
 .mission-import-category-override { display: flex; align-items: flex-start; gap: 10px; color: #c1d0e2; font-size: 13px; line-height: 1.5; }
 .mission-import-category-override input { flex: 0 0 auto; accent-color: var(--color-accent); }
+.mission-import input[type="file"] { min-width: 0; }
+.mission-import input[type="file"]::file-selector-button { margin-right: 10px; padding: 5px 10px; border: 1px solid #30445e; border-radius: var(--radius); background: #172335; color: inherit; font: inherit; cursor: pointer; }
 .mission-import-confirm-body { display: grid; gap: 15px; padding: 20px; }
 .mission-import-confirm-body p { margin: 0; font-size: 14px; line-height: 1.5; }
 .mission-import-category-summary, .mission-import-preview ul { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
