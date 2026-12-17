@@ -1,0 +1,574 @@
+{
+  "missions": [
+    {
+      "title": "Prologue",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Prologue_Walkthrough"
+    },
+    {
+      "title": "Gone Fishing",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Gone_Fishing_Walkthrough"
+    },
+    {
+      "title": "Gear Up",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Gear_Up_Walkthrough"
+    },
+    {
+      "title": "Just a Scratch",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Just_a_Scratch_Walkthrough"
+    },
+    {
+      "title": "Lab Fees",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Lab_Fees_Walkthrough"
+    },
+    {
+      "title": "Pipework",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Pipework_Walkthrough"
+    },
+    {
+      "title": "Unwanted Attention",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Unwanted_Attention_Walkthrough"
+    },
+    {
+      "title": "Hey Arnold!",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Hey_Arnold!_Walkthrough"
+    },
+    {
+      "title": "Island Dreams",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Island_Dreams_Walkthrough"
+    },
+    {
+      "title": "Feng Shui",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Feng_Shui_Walkthrough"
+    },
+    {
+      "title": "Coming Home",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Coming_Home_Walkthrough"
+    },
+    {
+      "title": "Clean Up After Donnie",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Clean_Up_After_Donnie_Walkthrough"
+    },
+    {
+      "title": "Buck Me",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Buck_Me_Walkthrough"
+    },
+    {
+      "title": "Down to Earth",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Down_to_Earth_Walkthrough"
+    },
+    {
+      "title": "Clear Skies",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Clear_Skies_Walkthrough"
+    },
+    {
+      "title": "Building a Life",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Building_a_Life_Walkthrough"
+    },
+    {
+      "title": "Day Release",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Day_Release_Walkthrough"
+    },
+    {
+      "title": "Swamped",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Swamped_Walkthrough"
+    },
+    {
+      "title": "Don Gone",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Don_Gone_Walkthrough"
+    },
+    {
+      "title": "Recalibration",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Recalibration_Walkthrough"
+    },
+    {
+      "title": "Tourist Trap",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Tourist_Trap_Walkthrough"
+    },
+    {
+      "title": "Home Sweet Home",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Home_Sweet_Home_Walkthrough"
+    },
+    {
+      "title": "Discharge Time",
+      "chapter": "Capítulo 1 - Just Like Paradise",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Discharge_Time_Walkthrough"
+    },
+    {
+      "title": "What's In the Bag?",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/What%27s_In_the_Bag%3F_Walkthrough"
+    },
+    {
+      "title": "Overnight Charges",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Overnight_Charges_Walkthrough"
+    },
+    {
+      "title": "Just Moved In",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Just_Moved_In_Walkthrough"
+    },
+    {
+      "title": "Got Pills?",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Got_Pills%3F"
+    },
+    {
+      "title": "Girls' Trip",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Girls%27_Trip_Walkthrough"
+    },
+    {
+      "title": "Moses",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Moses_Walkthrough"
+    },
+    {
+      "title": "Ambulance Chaser",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Ambulance_Chaser_Walkthrough"
+    },
+    {
+      "title": "New Look",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/New_Look"
+    },
+    {
+      "title": "How Do I Look?",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/How_Do_I_Look%3F"
+    },
+    {
+      "title": "Play Nurse",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Play_Nurse"
+    },
+    {
+      "title": "Behind on Payments",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Behind_on_Payments"
+    },
+    {
+      "title": "Daily Driver",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Daily_Driver_Walkthrough"
+    },
+    {
+      "title": "Slam Dunk",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Slam_Dunk_Walkthrough"
+    },
+    {
+      "title": "Breakfast Run",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Breakfast_Run_Walkthrough"
+    },
+    {
+      "title": "Coffee Break",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Coffee_Break_Walkthrough"
+    },
+    {
+      "title": "Thrillbillies",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Thrillbillies_Walkthrough"
+    },
+    {
+      "title": "Afternoon Delight",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Afternoon_Delight_Walkthrough"
+    },
+    {
+      "title": "Checking Out",
+      "chapter": "Capítulo 2 - Paradise Lost",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Checking_Out_Walkthrough"
+    },
+    {
+      "title": "Welcome to Vice City",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Welcome_to_Vice_City_Walkthrough"
+    },
+    {
+      "title": "Dealer's Choice",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Dealer%27s_Choice_Walkthrough"
+    },
+    {
+      "title": "Dubious Provenance",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Dubious_Provenance_Walkthrough"
+    },
+    {
+      "title": "Mami Knows Best",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Mami_Knows_Best_Walkthrough"
+    },
+    {
+      "title": "Tyrone",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Tyrone_Walkthrough"
+    },
+    {
+      "title": "Here, Kitty Kitty",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Here,_Kitty_Kitty_Walkthrough"
+    },
+    {
+      "title": "Boobie Time",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Boobie_Time_Walkthrough"
+    },
+    {
+      "title": "Meet the Heders",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Meet_the_Heders_Walkthrough"
+    },
+    {
+      "title": "Car Service",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Car_Service_Walkthrough"
+    },
+    {
+      "title": "Top Billing",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Top_Billing_Walkthrough"
+    },
+    {
+      "title": "Yasmani's Jewelry Jobs",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Yasmani%27s_Jewelry_Jobs_Walkthrough"
+    },
+    {
+      "title": "First Impressions",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/First_Impressions_Walkthrough"
+    },
+    {
+      "title": "Clonin' Keys, Makin' Gs",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Clonin%27_Keys,_Makin%27_G_Walkthrough"
+    },
+    {
+      "title": "Crosstown Traffic",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Crosstown_Traffic_Walkthrough"
+    },
+    {
+      "title": "Credit Check",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Credit_Check_Walkthrough"
+    },
+    {
+      "title": "Ride or Die",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Ride_or_Die_Walkthrough"
+    },
+    {
+      "title": "Sinfrontera National Bank",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Sinfrontera_National_Bank_Walkthrough"
+    },
+    {
+      "title": "Security Expert",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Security_Expert_Walkthrough"
+    },
+    {
+      "title": "Caught Slipping",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Caught_Slipping_Walkthrough"
+    },
+    {
+      "title": "Company Property",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Company_Property_Walkthrough"
+    },
+    {
+      "title": "Cooties",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Cooties_Walkthrough"
+    },
+    {
+      "title": "South Leonida Real Estate",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/South_Leonida_Real_Estate_Walkthrough"
+    },
+    {
+      "title": "The Missing Link",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/The_Missing_Link_Walkthrough"
+    },
+    {
+      "title": "Safe Word",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Safe_Word_Walkthrough"
+    },
+    {
+      "title": "Hidden Charges",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Hidden_Charges_Walkthrough"
+    },
+    {
+      "title": "Bricked Up",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Bricked_Up_Walkthrough"
+    },
+    {
+      "title": "The Cartel Heist",
+      "chapter": "Capítulo 3 - Tits Ass Drugs Money",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/The_Cartel_Heist_Walkthrough"
+    },
+    {
+      "title": "Ocean Beach",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Ocean_Beach_Walkthrough"
+    },
+    {
+      "title": "Another Life",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Another_Life_Walkthrough"
+    },
+    {
+      "title": "Pool Day",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Pool_Day_Walkthrough"
+    },
+    {
+      "title": "Company Cars",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Company_Cars_Walkthrough"
+    },
+    {
+      "title": "Lawyer Up",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Lawyer_Up_Walkthrough"
+    },
+    {
+      "title": "Party Hard",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Party_Hard_Walkthrough"
+    },
+    {
+      "title": "Heavy Lifting",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Heavy_Lifting_Walkthrough"
+    },
+    {
+      "title": "Photo/Shoot",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Photo/Shoot_Walkthrough"
+    },
+    {
+      "title": "Making Gainz",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Making_Gainz_Walkthrough"
+    },
+    {
+      "title": "Blood Sweat and Gear",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Blood_Sweat_and_Gear_Walkthrough"
+    },
+    {
+      "title": "Watch It",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Watch_It_Walkthrough"
+    },
+    {
+      "title": "Cash Injections",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Cash_Injections_Walkthrough"
+    },
+    {
+      "title": "Amateur Hour",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Amateur_Hour_Walkthrough"
+    },
+    {
+      "title": "Dirty Work",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Dirty_Work_Walkthrough"
+    },
+    {
+      "title": "Too Much Baggage",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Too_Much_Baggage_Walkthrough"
+    },
+    {
+      "title": "Adventures in Babysitting",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Adventures_in_Babysitting_Walkthrough"
+    },
+    {
+      "title": "Fresh Evidence",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Fresh_Evidence_Walkthrough"
+    },
+    {
+      "title": "Power Play",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Power_Play_Walkthrough"
+    },
+    {
+      "title": "Child's Play",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Child%27s_Play_Walkthrough"
+    },
+    {
+      "title": "Headliners",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Headliners_Walkthrough"
+    },
+    {
+      "title": "Close Surveillance",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Close_Surveillance_Walkthrough"
+    },
+    {
+      "title": "Delivery Method",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Delivery_Method_Walkthrough"
+    },
+    {
+      "title": "Team Building",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Team_Building_Walkthrough"
+    },
+    {
+      "title": "Fully Catered",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Fully_Catered_Walkthrough"
+    },
+    {
+      "title": "VCIA Takedown",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/VCIA_Takedown_Walkthrough"
+    },
+    {
+      "title": "Sunset",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Sunset_Walkthrough"
+    },
+    {
+      "title": "Starting From Zero",
+      "chapter": "Capítulo 4 - Vice City, Baby",
+      "category": "main",
+      "referenceUrl": "https://www.ign.com/wikis/gta-6/Starting_From_Zero_Walkthrough"
+    }
+  ]
+}

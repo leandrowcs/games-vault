@@ -314,15 +314,24 @@ function StatCard({ label, value, detail, icon, accent = false }: {
 }
 
 function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: () => void }) {
+  const [coverFailed, setCoverFailed] = useState(false)
   const progress = getProgress(game.missions, game.manualProgress)
   const statusLabel = gameStatuses.find((status) => status.id === game.status)?.label ?? 'Backlog'
   return (
     <article className="game-card">
       <button className={`game-art art-tone-${index % 4}`} onClick={onOpen} type="button" aria-label={`Abrir ${game.title}`}>
-        {game.coverUrl ? (
-          <img src={game.coverUrl} alt="" loading="lazy" />
+        {game.coverUrl && !coverFailed ? (
+          <img
+            src={game.coverUrl}
+            alt=""
+            loading={index < 3 ? 'eager' : 'lazy'}
+            onError={() => setCoverFailed(true)}
+          />
         ) : (
-          <span className="art-placeholder"><Gamepad2 size={34} /><span>GAMES<br />VAULT</span></span>
+          <span className="art-placeholder">
+            <Gamepad2 size={34} />
+            <span>{coverFailed ? 'CAPA INDISPONÍVEL' : <>GAMES<br />VAULT</>}</span>
+          </span>
         )}
         <span className={`status-badge status-${game.status}`}>{statusLabel}</span>
         <span className="art-open" aria-hidden="true">↗</span>

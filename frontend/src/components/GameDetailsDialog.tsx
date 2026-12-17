@@ -4,7 +4,9 @@ import { addGuide, addMission, importMissions, removeGuide, removeMission, updat
 import type { Game, GameStatus, Guide, GuideSource, Mission, MissionCategory } from '../types/game'
 import { gameStatuses, guideSources, missionCategories, missionStatuses } from '../types/game'
 import { parseMissionImport } from '../utils/missionImport'
+import { getMissionChapters } from '../utils/missionChapters'
 import { getCategoryProgress, getProgress } from '../utils/progress'
+import { MissionChapterList } from './MissionChapterList'
 
 interface GameDetailsDialogProps {
   game: Game
@@ -57,6 +59,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
 
   const progress = getProgress(game.missions, manualProgress)
   const categoryProgress = getCategoryProgress(game.missions)
+  const missionChapters = getMissionChapters(game.missions)
   const completedCount = game.missions.filter((mission) => mission.status === 'completed').length
   const guideSearches = createGuideSearches(game)
 
@@ -183,7 +186,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   }
 
   async function moveMission(mission: Mission, direction: -1 | 1) {
-    const sorted = [...game.missions].sort((a, b) => a.sortOrder - b.sortOrder)
+    const sorted = missionChapters.find((chapter) => chapter.missions.some((item) => item.id === mission.id))?.missions ?? []
     const currentIndex = sorted.findIndex((item) => item.id === mission.id)
     const neighbor = sorted[currentIndex + direction]
     if (!neighbor) return
@@ -353,8 +356,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           </div>
         )}
         {game.missions.length > 0 && (
-          <ul className="mission-list">
-            {[...game.missions].sort((a, b) => a.sortOrder - b.sortOrder).map((mission, index, list) => (
+          <MissionChapterList key={game.id} chapters={missionChapters} renderMission={(mission, index, list) => (
               <li className={`mission-row${mission.status === 'completed' ? ' completed' : ''}${mission.status === 'in-progress' ? ' in-progress' : ''}`} key={mission.id}>
                 {editingMission === mission.id ? (
                   <form className="mission-copy mission-edit-form" onSubmit={(event) => handleMissionEdit(event, mission)}>
@@ -398,8 +400,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                   </>
                 )}
               </li>
-            ))}
-          </ul>
+          )} />
         )}
 
         <details className="mission-import">
