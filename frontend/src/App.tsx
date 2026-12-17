@@ -169,7 +169,6 @@ function App() {
             <div>
               <p className="eyebrow">SEU ESPAÇO DE JOGO</p>
               <h1>{view === 'overview' ? 'Sua jornada, em um só lugar.' : 'Minha biblioteca'}</h1>
-              <p className="page-subtitle">Acompanhe seus jogos, missões e cada conquista no seu ritmo.</p>
             </div>
             <WelcomeDecoration />
           </section>
@@ -223,10 +222,7 @@ function App() {
           {view === 'library' && (
             <section className="section-block library-section" aria-labelledby="library-heading">
               <div className="section-heading library-heading">
-                <div>
-                  <p className="eyebrow">TODOS OS SEUS JOGOS</p>
-                  <h2 id="library-heading">Todos os jogos</h2>
-                </div>
+                <h2 id="library-heading">Todos os jogos</h2>
                 <label className="search-field">
                   <Search size={17} />
                   <span className="sr-only">Buscar jogo ou plataforma</span>
