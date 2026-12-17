@@ -341,7 +341,7 @@ h1, h2, h3, p { margin-top: 0; }
   .game-card-meta { font-size: 12px; }
   .library-heading { align-items: flex-start; flex-direction: column; }
   .search-field { width: 100%; box-sizing: border-box; }
-  .filter-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+  .filter-row { padding-bottom: 5px; }
   .filter-chip { flex: 0 0 auto; }
   .empty-state { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 15px; }
   .empty-state > div:nth-child(2) { min-width: calc(100% - 65px); padding-top: 5px; }
