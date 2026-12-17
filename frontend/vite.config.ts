@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
-        'games-vault.svg',
+        'games-vault-logo.svg',
         'games-vault-192.png',
         'games-vault-512.png',
         'games-vault-maskable-192.png',
@@ -20,8 +20,8 @@ export default defineConfig({
         description: 'Organize seus jogos, missões e progresso em um só lugar.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#151619',
-        theme_color: '#151619',
+        background_color: '#0b111b',
+        theme_color: '#0b111b',
         lang: 'pt-BR',
         icons: [
           { src: '/games-vault-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

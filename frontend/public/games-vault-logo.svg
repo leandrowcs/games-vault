@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Controle de videogame</title>
+  <desc id="desc">Ilustração de um controle híbrido em branco, azul, vermelho e grafite.</desc>
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#aabbd0"/>
+      <stop offset=".25" stop-color="#53677f"/>
+      <stop offset=".65" stop-color="#1b2a3c"/>
+      <stop offset="1" stop-color="#8294aa"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#b9c8dc"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#39d7ff"/>
+      <stop offset="1" stop-color="#0752d9"/>
+    </linearGradient>
+    <linearGradient id="blue2" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7ceaff"/>
+      <stop offset="1" stop-color="#0752d9"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff665d"/>
+      <stop offset="1" stop-color="#c90032"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
+      <feOffset dy="13"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope=".55"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#0b111b"/>
+  <g transform="translate(102 102) scale(.8) translate(-61 -62) scale(1.12)">
+    <path d="M145 470 Q160 270 330 250 L694 250 Q864 270 879 470 L920 665 Q930 760 850 780 Q790 795 735 715 L665 620 Q640 590 605 590 L419 590 Q384 590 359 620 L289 715 Q234 795 174 780 Q94 760 104 665 Z" fill="#050a12" stroke="#02050a" stroke-width="28" filter="url(#shadow)"/>
+    <path d="M145 470 Q160 270 330 250 L694 250 Q864 270 879 470 L920 665 Q930 760 850 780 Q790 795 735 715 L665 620 Q640 590 605 590 L419 590 Q384 590 359 620 L289 715 Q234 795 174 780 Q94 760 104 665 Z" fill="#172335" stroke="url(#steel)" stroke-width="12"/>
+    <path d="M153 470 Q164 303 319 278 L402 278 L373 575 Q369 603 339 617 L218 681 Q151 710 133 648 Z" fill="url(#white)" stroke="#0b1421" stroke-width="13"/>
+    <path d="M144 650 L267 710 L214 780 Q179 789 148 760 Q121 733 144 650Z" fill="url(#blue)" stroke="#081323" stroke-width="11"/>
+    <g fill="#172335" stroke="#080d16" stroke-width="9" stroke-linejoin="round">
+      <path d="M250 400 L287 400 L287 445 L332 445 L332 482 L287 482 L287 527 L250 527 L250 482 L205 482 L205 445 L250 445Z"/>
+    </g>
+    <path d="M265 415 L265 512 M220 463 L315 463" stroke="#63758a" stroke-width="3" opacity=".65"/>
+    <path d="M284 335 Q304 319 323 339 L323 374 L302 386 L302 355 L284 365Z" fill="#172335"/>
+    <path d="M402 278 L622 278 L596 592 L419 592 L373 575Z" fill="#151e2a" stroke="#070d16" stroke-width="12"/>
+    <path d="M402 278 L622 278" stroke="url(#blue2)" stroke-width="10"/>
+    <circle cx="505" cy="354" r="39" fill="#080d15" stroke="#8293a6" stroke-width="8"/>
+    <text x="505" y="362" fill="#f1f5fa" font-family="Arial,sans-serif" font-size="30" font-weight="bold" letter-spacing="-1.5" text-anchor="middle">GV</text>
+    <rect x="460" y="420" width="44" height="17" rx="8" fill="#050a12" stroke="#64758b" stroke-width="4"/>
+    <rect x="514" y="420" width="44" height="17" rx="8" fill="#050a12" stroke="#64758b" stroke-width="4"/>
+    <path d="M374 575 L389 447 Q400 410 442 410 L472 410 L485 584 L419 592Z" fill="#101b25" stroke="#060c14" stroke-width="10"/>
+    <circle cx="430" cy="500" r="67" fill="#07110f" stroke="url(#blue2)" stroke-width="13"/>
+    <circle cx="430" cy="500" r="43" fill="url(#steel)" stroke="#050a12" stroke-width="10"/>
+    <path d="M622 278 L705 278 Q860 303 871 470 L891 648 Q873 710 806 681 L685 617 Q655 603 651 575Z" fill="url(#red)" stroke="#100d18" stroke-width="13"/>
+    <path d="M807 681 L884 650 Q913 737 852 775 Q815 793 782 780 L730 710Z" fill="url(#red)" stroke="#081323" stroke-width="11"/>
+    <g fill="#101827" stroke="#080c13" stroke-width="7">
+      <circle cx="790" cy="360" r="23"/>
+      <circle cx="848" cy="415" r="23"/>
+      <circle cx="790" cy="470" r="23"/>
+      <circle cx="733" cy="415" r="23"/>
+    </g>
+    <g fill="none" stroke-width="2" stroke-linejoin="round">
+      <path d="M782 354 L778 363 L786 363 Z" stroke="#39d7ff"/>
+      <circle cx="840" cy="409" r="4" stroke="#ff665d"/>
+      <path d="M778 464 L786 472 M786 464 L778 472" stroke="#ff665d" stroke-linecap="round"/>
+      <rect x="721" y="401" width="8" height="8" stroke="#39d7ff"/>
+    </g>
+    <g fill="#f5f8ff" font-family="Arial,sans-serif" font-size="15" font-weight="bold" text-anchor="middle">
+      <text x="798" y="373">X</text>
+      <text x="856" y="428">A</text>
+      <text x="798" y="483">B</text>
+      <text x="741" y="428">Y</text>
+    </g>
+    <path d="M596 592 L608 447 Q615 410 657 410 L687 410 L700 584 L665 620 Q640 590 605 590Z" fill="#131c2a" stroke="#060c14" stroke-width="10"/>
+    <circle cx="655" cy="500" r="67" fill="#0d111b" stroke="url(#red)" stroke-width="13"/>
+    <circle cx="655" cy="500" r="43" fill="url(#steel)" stroke="#050a12" stroke-width="10"/>
+    <path d="M394 596 Q416 566 455 566 L570 566 Q607 566 628 596 L653 633 Q666 653 645 670 L602 706 L420 706 L377 670 Q357 653 370 633Z" fill="url(#white)" stroke="#101725" stroke-width="12"/>
+    <path d="M512 577 L570 566 Q607 566 628 596 L653 633 Q666 653 645 670 L602 706 L512 706Z" fill="url(#red)" opacity=".95"/>
+    <rect x="423" y="632" width="57" height="19" rx="9" fill="#101a29" stroke="#6b7c90" stroke-width="4"/>
+    <circle cx="548" cy="646" r="17" fill="#111827" stroke="#d9e2ee" stroke-width="4"/>
+    <circle cx="594" cy="675" r="12" fill="#111827" stroke="#d9e2ee" stroke-width="3"/>
+    <g fill="#9fb2c9" stroke="#101927" stroke-width="5">
+      <circle cx="170" cy="492" r="9"/>
+      <circle cx="852" cy="492" r="9"/>
+      <circle cx="235" cy="690" r="8"/>
+      <circle cx="789" cy="690" r="8"/>
+    </g>
+  </g>
+</svg>
