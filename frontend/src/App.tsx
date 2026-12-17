@@ -106,7 +106,7 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#inicio" aria-label="Games Vault início">
-          <span className="brand-mark"><Gamepad2 size={21} strokeWidth={2.2} /></span>
+          <img className="brand-image" src="/games-vault-logo.svg" alt="" />
           <span>GAMES<span className="brand-light">VAULT</span></span>
         </a>
 
@@ -363,7 +363,7 @@ function FirebaseSetupScreen() {
   return (
     <main className="setup-screen">
       <div className="setup-card">
-        <span className="brand-mark"><Gamepad2 size={21} /></span>
+        <img className="brand-image" src="/games-vault-logo.svg" alt="" />
         <p className="eyebrow">CONFIGURAÇÃO NECESSÁRIA</p>
         <h1>Conecte seu Firebase</h1>
         <p>Crie um app Web no Firebase Console e preencha as variáveis em <code>frontend/.env.local</code>. A biblioteca e o progresso ficam isolados na sua conta.</p>

@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
-import { Gamepad2 } from 'lucide-react'
 import { firebaseAuth } from '../lib/firebase'
 
 interface SignInScreenProps {
@@ -35,7 +34,7 @@ export function SignInScreen({ initialError = null }: SignInScreenProps) {
   return (
     <main className="auth-screen">
       <section className="auth-card" aria-labelledby="auth-heading">
-        <span className="brand-mark"><Gamepad2 size={21} /></span>
+        <img className="brand-image" src="/games-vault-logo.svg" alt="" />
         <p className="eyebrow">GAMES VAULT</p>
         <h1 id="auth-heading">Entre na sua conta</h1>
         <p>Sua biblioteca e seu progresso ficam privados na sua conta.</p>
