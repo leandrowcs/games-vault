@@ -295,7 +295,6 @@ h1, h2, h3, p { margin-top: 0; }
 .mission-category-label { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: #a8c8e8; font-size: 11px; line-height: 1.5; }
 .mission-caption { display: block; margin-top: 3px; color: #8497ae; font-size: 12px; }
 .mission-row-controls { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 5px; }
-.mission-row-controls .reference-link { margin-top: 0; }
 .mission-row-actions { display: flex; flex-shrink: 0; gap: 5px; }
 .mission-row-actions .icon-button { width: 30px; height: 30px; font-size: 14px; }
 .mission-edit-form { display: grid; gap: 5px; }
@@ -311,8 +310,7 @@ h1, h2, h3, p { margin-top: 0; }
 .manual-progress output { color: #8fcfff; }
 .notes-field { padding-top: 15px; }
 .detail-save { width: 100%; margin-top: 13px; }
-.reference-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 0; border: 0; background: transparent; color: #8fcfff; cursor: pointer; font: inherit; font-size: 12px; }
-.reference-link:hover { text-decoration: underline; }
+.reference-link { gap: 5px; font-size: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 
 @media (max-width: 1100px) {

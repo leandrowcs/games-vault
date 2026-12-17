@@ -1,0 +1,82 @@
+{
+  "missions": [
+    {
+      "title": "Zelda's Lullaby",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#zeldas-lullaby"
+    },
+    {
+      "title": "Saria's Song",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#sarias-song"
+    },
+    {
+      "title": "Epona's Song",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#eponas-song"
+    },
+    {
+      "title": "Sun's Song",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#suns-song"
+    },
+    {
+      "title": "Song of Time",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#song-of-time"
+    },
+    {
+      "title": "Song of Storms",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#song-of-storms"
+    },
+    {
+      "title": "Minuet of the Forest",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#minuet-of-the-forest"
+    },
+    {
+      "title": "Prelude of Light",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#prelude-of-light"
+    },
+    {
+      "title": "Bolero of Fire",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#bolero-of-fire"
+    },
+    {
+      "title": "Serenade of Water",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#serenade-of-water"
+    },
+    {
+      "title": "Nocturne of Shadow",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#nocturne-of-shadow"
+    },
+    {
+      "title": "Requiem of Spirit",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#requiem-of-spirit"
+    },
+    {
+      "title": "Scarecrow Song",
+      "chapter": null,
+      "category": "collectible",
+      "referenceUrl": "https://www.ign.com/wikis/ocarina-of-time-remake/All_Song_Locations#scarecrow-song"
+    }
+  ]
+}

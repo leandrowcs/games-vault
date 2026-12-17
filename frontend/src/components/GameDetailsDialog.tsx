@@ -454,7 +454,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                         <button className="icon-button" onClick={() => void handleDeleteMission(mission)} type="button" aria-label={`Excluir ${mission.title}`}><Trash2 size={12} /></button>
                       </span>
                       {mission.referenceUrl && safeHttpsUrl(mission.referenceUrl) && (
-                        <button className="reference-link" onClick={() => openMissionGuide(mission)} type="button">
+                        <button className="button button-primary button-small reference-link" onClick={() => openMissionGuide(mission)} type="button">
                           Ver detalhes do guia <ExternalLink size={11} />
                         </button>
                       )}
