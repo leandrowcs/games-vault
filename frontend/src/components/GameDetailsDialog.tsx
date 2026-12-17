@@ -221,8 +221,9 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   return (
     <>
     <dialog className="app-dialog detail-dialog" ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="game-detail-heading">
-      <div className="dialog-header">
-        <div>
+      <div className="dialog-header detail-header">
+        {game.coverUrl && <img className="detail-header-cover" src={game.coverUrl} alt="" />}
+        <div className="detail-header-copy">
           <p className="eyebrow">DETALHES DO JOGO</p>
           <h2 id="game-detail-heading">{game.title}</h2>
           <p>{game.platforms.join(' · ') || 'Plataforma não informada'}</p>

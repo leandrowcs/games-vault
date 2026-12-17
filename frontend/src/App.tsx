@@ -181,12 +181,14 @@ function App() {
           )}
           {library.error && <div className="inline-alert" role="alert">{library.error}</div>}
 
-          <section className="stats-grid" aria-label="Resumo da biblioteca">
-            <StatCard label="Na biblioteca" value={library.games.length} detail="jogos acompanhados" icon={<LibraryBig size={18} />} />
-            <StatCard label="Jogando agora" value={playingGames.length} detail="aventuras em andamento" icon={<Gamepad2 size={18} />} accent />
-            <StatCard label="Concluídos" value={completedGames.length} detail="jogos finalizados" icon={<span className="stat-trophy">✦</span>} />
-            <StatCard label="Progresso médio" value={`${averageProgress}%`} detail="em todos os seus jogos" icon={<span className="stat-progress">↗</span>} />
-          </section>
+          {view === 'overview' && (
+            <section className="stats-grid" aria-label="Resumo da biblioteca">
+              <StatCard label="Na biblioteca" value={library.games.length} detail="jogos acompanhados" icon={<LibraryBig size={18} />} />
+              <StatCard label="Jogando agora" value={playingGames.length} detail="aventuras em andamento" icon={<Gamepad2 size={18} />} accent />
+              <StatCard label="Concluídos" value={completedGames.length} detail="jogos finalizados" icon={<span className="stat-trophy">✦</span>} />
+              <StatCard label="Progresso médio" value={`${averageProgress}%`} detail="em todos os seus jogos" icon={<span className="stat-progress">↗</span>} />
+            </section>
+          )}
 
           {view === 'overview' && (
             <section className="section-block" aria-labelledby="playing-heading">
@@ -208,59 +210,65 @@ function App() {
                   ))}
                 </div>
               ) : (
-                <EmptyState onAdd={() => setShowAddGame(true)} />
+                <EmptyState
+                  hasGames={library.games.length > 0}
+                  onAdd={() => setShowAddGame(true)}
+                  onLibrary={() => { setFilter('all'); setView('library') }}
+                />
               )}
             </section>
           )}
 
-          <section className="section-block library-section" aria-labelledby="library-heading">
-            <div className="section-heading library-heading">
-              <div>
-                <p className="eyebrow">{view === 'overview' ? 'SUA COLEÇÃO' : 'TODOS OS SEUS JOGOS'}</p>
-                <h2 id="library-heading">{view === 'overview' ? 'Biblioteca' : 'Todos os jogos'}</h2>
+          {view === 'library' && (
+            <section className="section-block library-section" aria-labelledby="library-heading">
+              <div className="section-heading library-heading">
+                <div>
+                  <p className="eyebrow">TODOS OS SEUS JOGOS</p>
+                  <h2 id="library-heading">Todos os jogos</h2>
+                </div>
+                <label className="search-field">
+                  <Search size={17} />
+                  <span className="sr-only">Buscar jogo ou plataforma</span>
+                  <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar jogo..." />
+                  <kbd>/</kbd>
+                </label>
               </div>
-              <label className="search-field">
-                <Search size={17} />
-                <span className="sr-only">Buscar jogo ou plataforma</span>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar jogo..." />
-                <kbd>/</kbd>
-              </label>
-            </div>
 
-            <div className="filter-row" aria-label="Filtrar por estado">
-              <button className={filter === 'all' ? 'filter-chip selected' : 'filter-chip'} onClick={() => setFilter('all')} type="button">
-                Todos <span>{library.games.length}</span>
-              </button>
-              {gameStatuses.map((status) => {
-                const count = library.games.filter((game) => game.status === status.id).length
-                return (
-                  <button
-                    className={filter === status.id ? 'filter-chip selected' : 'filter-chip'}
-                    key={status.id}
-                    onClick={() => setFilter(status.id)}
-                    type="button"
-                  >
-                    {status.label} <span>{count}</span>
-                  </button>
-                )
-              })}
-            </div>
+              <div className="filter-row" aria-label="Filtrar por estado">
+                <button className={filter === 'all' ? 'filter-chip selected' : 'filter-chip'} onClick={() => setFilter('all')} type="button">
+                  Todos <span>{library.games.length}</span>
+                </button>
+                {gameStatuses.map((status) => {
+                  const count = library.games.filter((game) => game.status === status.id).length
+                  return (
+                    <button
+                      className={filter === status.id ? 'filter-chip selected' : 'filter-chip'}
+                      key={status.id}
+                      onClick={() => setFilter(status.id)}
+                      type="button"
+                    >
+                      {status.label} <span>{count}</span>
+                    </button>
+                  )
+                })}
+              </div>
 
-            {library.loading ? (
-              <LoadingScreen label="Carregando sua biblioteca…" compact />
-            ) : filteredGames.length > 0 ? (
-              <div className="game-grid">
-                {filteredGames.map((game, index) => (
-                  <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
-                ))}
-              </div>
-            ) : (
-              <div className="empty-filter">
-                <p>{query || filter !== 'all' ? 'Nenhum jogo encontrado com esses filtros.' : 'Sua biblioteca está pronta para começar.'}</p>
-                <button className="text-button" onClick={() => { setFilter('all'); setQuery('') }} type="button">Limpar filtros</button>
-              </div>
-            )}
-          </section>
+              {library.loading ? (
+                <LoadingScreen label="Carregando sua biblioteca…" compact />
+              ) : filteredGames.length > 0 ? (
+                <div className="game-grid">
+                  {filteredGames.map((game, index) => (
+                    <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-filter">
+                  <p>{query || filter !== 'all' ? 'Nenhum jogo encontrado com esses filtros.' : 'Sua biblioteca está pronta para começar.'}</p>
+                  <button className="text-button" onClick={() => { setFilter('all'); setQuery('') }} type="button">Limpar filtros</button>
+                </div>
+              )}
+            </section>
+          )}
 
           <footer className="page-footer">
             <span>GAMES VAULT <span className="footer-dot">•</span> SEU PROGRESSO, SUAS REGRAS</span>
@@ -337,15 +345,19 @@ function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: 
   )
 }
 
-function EmptyState({ onAdd }: { onAdd: () => void }) {
+function EmptyState({ hasGames, onAdd, onLibrary }: { hasGames: boolean; onAdd: () => void; onLibrary: () => void }) {
   return (
     <div className="empty-state">
       <div className="empty-illustration"><Gamepad2 size={27} /></div>
       <div>
-        <h3>Nenhuma aventura por aqui ainda</h3>
-        <p>Adicione um jogo para começar a acompanhar missões e progresso.</p>
+        <h3>{hasGames ? 'Nenhum jogo em andamento' : 'Nenhuma aventura por aqui ainda'}</h3>
+        <p>{hasGames ? 'Escolha um título da biblioteca para continuar sua jornada.' : 'Adicione um jogo para começar a acompanhar missões e progresso.'}</p>
       </div>
-      <button className="button button-secondary" onClick={onAdd} type="button"><Plus size={16} /> Adicionar primeiro jogo</button>
+      {hasGames ? (
+        <button className="button button-secondary" onClick={onLibrary} type="button">Ver biblioteca</button>
+      ) : (
+        <button className="button button-secondary" onClick={onAdd} type="button"><Plus size={16} /> Adicionar primeiro jogo</button>
+      )}
     </div>
   )
 }
