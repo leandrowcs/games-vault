@@ -1,4 +1,5 @@
 import { missionCategories, type MissionCategory, type MissionDraft } from '../types/game'
+import { getMissionKey } from './missionIdentity'
 
 const maximumImportedMissions = 100
 
@@ -6,6 +7,7 @@ export function parseMissionImport(
   value: string,
   defaultCategory: MissionCategory,
   lastSortOrder: number,
+  overrideCategory = false,
 ): MissionDraft[] {
   const input = value.trim()
   if (!input) throw new Error('Cole uma lista de missões para importar.')
@@ -21,7 +23,7 @@ export function parseMissionImport(
   const seen = new Set<string>()
   return items.map((item, index) => {
     const mission = parseItem(item, defaultCategory)
-    const duplicateKey = `${mission.title.normalize('NFKC').toLocaleLowerCase()}|${mission.chapter?.normalize('NFKC').toLocaleLowerCase() ?? ''}`
+    const duplicateKey = getMissionKey(mission)
     if (seen.has(duplicateKey)) {
       throw new Error(`A missão "${mission.title}" aparece mais de uma vez na lista.`)
     }
@@ -29,6 +31,7 @@ export function parseMissionImport(
 
     return {
       ...mission,
+      category: overrideCategory ? defaultCategory : mission.category,
       sortOrder: lastSortOrder + (index + 1) * 1000,
       status: 'pending',
     }

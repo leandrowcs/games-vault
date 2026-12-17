@@ -2,14 +2,18 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocsFromServer,
   onSnapshot,
+  runTransaction,
   setDoc,
   updateDoc,
-  writeBatch,
+  type CollectionReference,
   type DocumentData,
+  type Transaction,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { firestore } from '../lib/firebase'
+import { assertMissionAvailable, getMissionKey, selectNewMissions } from '../utils/missionIdentity'
 import { guideSources, missionCategories, missionStatuses } from '../types/game'
 import type {
   Game,
@@ -295,25 +299,34 @@ export async function updateGame(uid: string, gameId: string, changes: GameChang
 }
 
 export async function addMission(uid: string, gameId: string, draft: MissionDraft): Promise<void> {
-  const db = database()
-  const missionRef = doc(collection(db, 'users', uid, 'games', gameId, 'missions'))
-  const now = new Date().toISOString()
-  await setDoc(missionRef, { ...draft, createdAt: now, updatedAt: now })
+  await withMissionIdentityChange(uid, gameId, (transaction, missions, missionsRef) => {
+    assertMissionAvailable(draft, missions)
+    const now = new Date().toISOString()
+    const sortOrder = missions.reduce((maximum, mission) => Math.max(maximum, mission.sortOrder), -1000) + 1000
+    transaction.set(doc(missionsRef), { ...draft, sortOrder, createdAt: now, updatedAt: now })
+    return { changed: true, value: undefined }
+  })
 }
 
-export async function importMissions(uid: string, gameId: string, drafts: MissionDraft[]): Promise<void> {
-  const db = database()
+export async function importMissions(uid: string, gameId: string, drafts: MissionDraft[]): Promise<{ imported: number; skipped: number }> {
   if (drafts.length === 0 || drafts.length > 100) {
     throw new Error('Importe entre 1 e 100 missões por vez.')
   }
 
-  const missionsRef = collection(db, 'users', uid, 'games', gameId, 'missions')
-  const batch = writeBatch(db)
-  const now = new Date().toISOString()
-  for (const draft of drafts) {
-    batch.set(doc(missionsRef), { ...draft, createdAt: now, updatedAt: now })
-  }
-  await batch.commit()
+  return withMissionIdentityChange(uid, gameId, (transaction, existing, missionsRef) => {
+    const { missions, skipped } = selectNewMissions(drafts, existing)
+    const lastSortOrder = existing.reduce((maximum, mission) => Math.max(maximum, mission.sortOrder), -1000)
+    const now = new Date().toISOString()
+    missions.forEach((draft, index) => {
+      transaction.set(doc(missionsRef), {
+        ...draft,
+        sortOrder: lastSortOrder + (index + 1) * 1000,
+        createdAt: now,
+        updatedAt: now,
+      })
+    })
+    return { changed: missions.length > 0, value: { imported: missions.length, skipped } }
+  })
 }
 
 export async function updateMission(
@@ -322,6 +335,19 @@ export async function updateMission(
   missionId: string,
   changes: MissionChanges,
 ): Promise<void> {
+  if (changes.title !== undefined || changes.chapter !== undefined) {
+    await withMissionIdentityChange(uid, gameId, (transaction, missions, missionsRef) => {
+      const current = missions.find((mission) => mission.id === missionId)
+      if (!current) throw new Error('Esta missão não existe mais. Atualize a lista e tente novamente.')
+      const candidate = { ...current, ...changes }
+      if (getMissionKey(candidate) !== getMissionKey(current)) {
+        assertMissionAvailable(candidate, missions, missionId)
+      }
+      transaction.update(doc(missionsRef, missionId), { ...changes, updatedAt: new Date().toISOString() })
+      return { changed: true, value: undefined }
+    })
+    return
+  }
   await updateDoc(doc(database(), 'users', uid, 'games', gameId, 'missions', missionId), {
     ...changes,
     updatedAt: new Date().toISOString(),
@@ -329,7 +355,44 @@ export async function updateMission(
 }
 
 export async function removeMission(uid: string, gameId: string, missionId: string): Promise<void> {
-  await deleteDoc(doc(database(), 'users', uid, 'games', gameId, 'missions', missionId))
+  const db = database()
+  const gameRef = doc(db, 'users', uid, 'games', gameId)
+  await runTransaction(db, async (transaction) => {
+    const game = await transaction.get(gameRef)
+    if (!game.exists()) throw new Error('Este jogo não existe mais.')
+    transaction.delete(doc(gameRef, 'missions', missionId))
+    transaction.update(gameRef, { updatedAt: new Date().toISOString() })
+  })
+}
+
+async function withMissionIdentityChange<T>(
+  uid: string,
+  gameId: string,
+  mutate: (transaction: Transaction, missions: Mission[], missionsRef: CollectionReference) => { changed: boolean; value: T },
+): Promise<T> {
+  const db = database()
+  const gameRef = doc(db, 'users', uid, 'games', gameId)
+  const missionsRef = collection(gameRef, 'missions')
+  try {
+    return await runTransaction(db, async (transaction) => {
+      // The game document is the concurrency guard: every create, rename,
+      // chapter change and deletion updates it in the same transaction.
+      // Read it BEFORE the server query so a competing identity change causes
+      // a retry of both the query and validation, including newly added missions.
+      const game = await transaction.get(gameRef)
+      if (!game.exists()) throw new Error('Este jogo não existe mais.')
+      const snapshot = await getDocsFromServer(missionsRef)
+      const missions = snapshot.docs.map((mission) => parseMission(mission.id, mission.data()))
+      const result = mutate(transaction, missions, missionsRef)
+      if (result.changed) transaction.update(gameRef, { updatedAt: new Date().toISOString() })
+      return result.value
+    })
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'unavailable') {
+      throw new Error('Conecte-se à internet para verificar se a missão já existe e salvar a alteração.')
+    }
+    throw error
+  }
 }
 
 export async function addGuide(uid: string, gameId: string, draft: GuideDraft): Promise<void> {

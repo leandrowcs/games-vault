@@ -243,6 +243,18 @@ h1, h2, h3, p { margin-top: 0; }
 .mission-heading span { color: #9aabc0; font-size: 13px; }
 .mission-list { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
 .mission-list[hidden] { display: none; }
+.mission-import-category-override { display: flex; align-items: flex-start; gap: 10px; color: #c1d0e2; font-size: 13px; line-height: 1.5; }
+.mission-import-category-override input { flex: 0 0 auto; accent-color: var(--color-accent); }
+.mission-import-confirm-body { display: grid; gap: 15px; padding: 20px; }
+.mission-import-confirm-body p { margin: 0; font-size: 14px; line-height: 1.5; }
+.mission-import-category-summary, .mission-import-preview ul { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.mission-import-category-summary li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid #30445e; border-radius: var(--radius); font-size: 14px; }
+.mission-import-preview { font-size: 13px; }
+.mission-import-preview summary { cursor: pointer; color: #a7d6ff; }
+.mission-import-preview ul { max-height: 250px; overflow-y: auto; margin-top: 10px; }
+.mission-import-preview li { display: grid; gap: 5px; overflow-wrap: anywhere; }
+.mission-import-preview li span { color: #9aabc0; }
+.mission-import-confirm-body .dialog-actions { flex-wrap: wrap; }
 .mission-chapters { display: grid; gap: 5px; }
 .mission-chapter-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 15px; }
 .mission-chapter-actions .text-button { min-height: 32px; font-size: 13px; }
@@ -255,11 +267,11 @@ h1, h2, h3, p { margin-top: 0; }
 .mission-chapter-toggle[aria-expanded="true"] svg { transform: rotate(0); }
 .mission-chapter-toggle:hover { background: #1a2738; }
 .mission-chapter-toggle:focus-visible, .mission-chapter-actions .text-button:focus-visible { outline: 2px solid #39a9ff; outline-offset: 2px; }
-.mission-chapter-progress { padding: 0 10px 10px; }
+.mission-chapter-progress { padding: 0 10px 5px; }
 .mission-chapter-count { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; color: #9aabc0; font-size: 12px; }
 .mission-chapter-count strong { color: #b7cde5; }
 .mission-chapter-progress .progress-track { height: 4px; }
-.mission-chapter-categories { display: grid; gap: 15px; padding: 0 10px 10px; }
+.mission-chapter-categories { display: grid; gap: 5px; padding: 0 10px 10px; }
 .mission-chapter-categories[hidden] { display: none; }
 .mission-chapter-category { min-width: 0; }
 .mission-chapter-category-heading { margin: 0; border-top: 1px solid #26364a; }
@@ -278,6 +290,8 @@ h1, h2, h3, p { margin-top: 0; }
 .mission-name { display: block; color: #d7e3f2; font-size: 14px; overflow-wrap: anywhere; line-height: 1.5; }
 .mission-category-label { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: #a8c8e8; font-size: 11px; line-height: 1.5; }
 .mission-caption { display: block; margin-top: 3px; color: #8497ae; font-size: 12px; }
+.mission-row-controls { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 5px; }
+.mission-row-controls .reference-link { margin-top: 0; }
 .mission-row-actions { display: flex; flex-shrink: 0; gap: 5px; }
 .mission-row-actions .icon-button { width: 30px; height: 30px; font-size: 14px; }
 .mission-edit-form { display: grid; gap: 5px; }
@@ -321,7 +335,7 @@ h1, h2, h3, p { margin-top: 0; }
   .page-content { padding: 15px; }
   .welcome-row { min-height: 95px; margin-bottom: 5px; }
   .welcome-row h1 { max-width: 270px; font-size: 26px; }
-  .welcome-decoration { width: 66px; height: 66px; margin: 0 4px 0 0; }
+  .welcome-decoration { width: 120px; height: 120px; margin: 0 5px 0 0; }
   .welcome-decoration svg { width: 90px; }
   .welcome-decoration::before, .welcome-decoration::after { width: 100px; }
   .stats-grid { gap: 10px; margin-bottom: 20px; }
@@ -353,9 +367,8 @@ h1, h2, h3, p { margin-top: 0; }
   .detail-header h2 { font-size: clamp(24px, 7vw, 32px); }
   .game-detail { padding-inline: 20px; }
   .mission-category-progress { grid-template-columns: 1fr; }
-  .mission-row { flex-wrap: wrap; }
   .mission-copy { flex-basis: calc(100% - 40px); }
-  .mission-row-actions { margin-left: auto; }
+  .mission-row-controls { margin-left: auto; }
 }
 
 @media (max-width: 390px) {

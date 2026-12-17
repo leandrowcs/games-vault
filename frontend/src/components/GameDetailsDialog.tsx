@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ExternalLink, Plus, Trash2, X } from 'lucide-react'
 import { addGuide, addMission, importMissions, removeGuide, removeMission, updateMission } from '../services/gameRepository'
-import type { Game, GameStatus, Guide, GuideSource, Mission, MissionCategory } from '../types/game'
+import type { Game, GameStatus, Guide, GuideSource, Mission, MissionCategory, MissionDraft } from '../types/game'
 import { gameStatuses, guideSources, missionCategories, missionStatuses } from '../types/game'
 import { parseMissionImport } from '../utils/missionImport'
 import { getMissionChapters } from '../utils/missionChapters'
 import { getCategoryProgress, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
 import { MissionCategoryIcon } from './MissionCategoryIcon'
+import { MissionImportConfirmation } from './MissionImportConfirmation'
 
 interface GameDetailsDialogProps {
   game: Game
@@ -26,6 +27,8 @@ interface GuidePreview {
 export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: GameDetailsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const guidePreviewDialogRef = useRef<HTMLDialogElement>(null)
+  const importFeedbackRef = useRef<HTMLParagraphElement>(null)
+  const importPendingRef = useRef(false)
   const [status, setStatus] = useState(game.status)
   const [manualProgress, setManualProgress] = useState(game.manualProgress)
   const [notes, setNotes] = useState(game.notes)
@@ -33,7 +36,11 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   const [missionChapter, setMissionChapter] = useState('')
   const [missionUrl, setMissionUrl] = useState('')
   const [missionCategory, setMissionCategory] = useState<MissionCategory>('main')
+  const [addMissionError, setAddMissionError] = useState<string | null>(null)
+  const [editMissionError, setEditMissionError] = useState<string | null>(null)
   const [importCategory, setImportCategory] = useState<MissionCategory>('main')
+  const [overrideImportCategory, setOverrideImportCategory] = useState(false)
+  const [importReview, setImportReview] = useState<{ gameId: string; drafts: MissionDraft[] } | null>(null)
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState<string | null>(null)
   const [importSuccess, setImportSuccess] = useState<string | null>(null)
@@ -58,6 +65,10 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     if (guidePreview && dialog && !dialog.open) dialog.showModal()
   }, [guidePreview])
 
+  useEffect(() => {
+    if (importSuccess) importFeedbackRef.current?.focus()
+  }, [importSuccess])
+
   const progress = getProgress(game.missions, manualProgress)
   const categoryProgress = getCategoryProgress(game.missions)
   const missionChapters = getMissionChapters(game.missions)
@@ -78,11 +89,12 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
 
   async function handleAddMission(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setAddMissionError(null)
     const title = missionTitle.trim()
     if (!title) return
     const referenceUrl = safeHttpsUrl(missionUrl)
     if (missionUrl.trim() && !referenceUrl) {
-      onError('O link da missão deve começar com https://')
+      setAddMissionError('O link da missão deve começar com https://')
       return
     }
     setSaving(true)
@@ -99,26 +111,42 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
       setMissionChapter('')
       setMissionUrl('')
     } catch (error) {
-      onError(error instanceof Error ? error.message : 'Não foi possível adicionar a missão.')
+      setAddMissionError(error instanceof Error ? error.message : 'Não foi possível adicionar a missão.')
     } finally {
       setSaving(false)
     }
   }
 
-  async function handleImportMissions(event: FormEvent<HTMLFormElement>) {
+  function handleImportMissions(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setImporting(true)
     setImportError(null)
     setImportSuccess(null)
     try {
       const lastSortOrder = game.missions.reduce((maximum, mission) => Math.max(maximum, mission.sortOrder), -1000)
-      const drafts = parseMissionImport(importText, importCategory, lastSortOrder)
-      await importMissions(uid, game.id, drafts)
+      const drafts = parseMissionImport(importText, importCategory, lastSortOrder, overrideImportCategory)
+      setImportReview({ gameId: game.id, drafts })
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'Não foi possível preparar a importação.')
+    }
+  }
+
+  async function confirmImportMissions(missions: MissionDraft[], alreadySkipped: number) {
+    if (!importReview || importReview.gameId !== game.id || importPendingRef.current || missions.length === 0) return
+    importPendingRef.current = true
+    setImporting(true)
+    setImportError(null)
+    try {
+      const result = await importMissions(uid, game.id, missions)
+      const skipped = alreadySkipped + result.skipped
+      const categories = [...new Set(missions.map((mission) => getMissionCategoryLabel(mission.category)))].join(', ')
       setImportText('')
-      setImportSuccess(`${drafts.length} missões importadas.`)
+      setImportReview(null)
+      const message = result.imported > 0 ? `${result.imported} missões importadas. Categorias: ${categories}.` : 'Nenhuma missão nova foi adicionada.'
+      setImportSuccess(skipped > 0 ? `${message} ${skipped} missões já existentes foram ignoradas; o progresso salvo foi mantido.` : message)
     } catch (error) {
       setImportError(error instanceof Error ? error.message : 'Não foi possível importar as missões.')
     } finally {
+      importPendingRef.current = false
       setImporting(false)
     }
   }
@@ -200,6 +228,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
 
   async function handleMissionEdit(event: FormEvent<HTMLFormElement>, mission: Mission) {
     event.preventDefault()
+    setEditMissionError(null)
     const formData = new FormData(event.currentTarget)
     const title = String(formData.get('title') ?? '').trim()
     const chapter = String(formData.get('chapter') ?? '').trim()
@@ -211,15 +240,18 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     const referenceUrl = safeHttpsUrl(rawUrl)
     if (!title) return
     if (!category || !missionStatus) {
-      onError('Selecione uma categoria e um estado válidos para a missão.')
+      setEditMissionError('Selecione uma categoria e um estado válidos para a missão.')
       return
     }
     if (rawUrl && !referenceUrl) {
-      onError('O link da missão deve começar com https://')
+      setEditMissionError('O link da missão deve começar com https://')
       return
     }
-    if (await changeMission(mission, { title, chapter: chapter || null, category, status: missionStatus, referenceUrl })) {
+    try {
+      await updateMission(uid, game.id, mission.id, { title, chapter: chapter || null, category, status: missionStatus, referenceUrl })
       setEditingMission(null)
+    } catch (error) {
+      setEditMissionError(error instanceof Error ? error.message : 'Não foi possível atualizar a missão.')
     }
   }
 
@@ -371,6 +403,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                       {missionStatuses.map((missionStatus) => <option key={missionStatus.id} value={missionStatus.id}>{missionStatus.label}</option>)}
                     </select>
                     <input name="referenceUrl" defaultValue={mission.referenceUrl ?? ''} aria-label="Link externo" type="url" placeholder="https://" />
+                    {editMissionError && <p className="catalog-message" role="alert">{editMissionError}</p>}
                     <button className="text-button" type="submit">Salvar</button>
                     <button className="text-button" onClick={() => setEditingMission(null)} type="button">Cancelar</button>
                   </form>
@@ -387,17 +420,19 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                       <span className="mission-name">{mission.title}</span>
                       <span className="mission-category-label"><MissionCategoryIcon category={mission.category} size={14} /><span>{getMissionCategoryLabel(mission.category)} · {getMissionStatusLabel(mission.status)}</span></span>
                       {mission.chapter && <span className="mission-caption">{mission.chapter}</span>}
+                    </span>
+                    <span className="mission-row-controls">
+                      <span className="mission-row-actions">
+                        <button className="icon-button" disabled={index === 0} onClick={() => void moveMission(mission, -1)} type="button" aria-label={`Mover ${mission.title} para cima`}>↑</button>
+                        <button className="icon-button" disabled={index === list.length - 1} onClick={() => void moveMission(mission, 1)} type="button" aria-label={`Mover ${mission.title} para baixo`}>↓</button>
+                        <button className="icon-button" onClick={() => { setEditMissionError(null); setEditingMission(mission.id) }} type="button" aria-label={`Editar ${mission.title}`}>✎</button>
+                        <button className="icon-button" onClick={() => void handleDeleteMission(mission)} type="button" aria-label={`Excluir ${mission.title}`}><Trash2 size={12} /></button>
+                      </span>
                       {mission.referenceUrl && safeHttpsUrl(mission.referenceUrl) && (
                         <button className="reference-link" onClick={() => openMissionGuide(mission)} type="button">
                           Ver detalhes do guia <ExternalLink size={11} />
                         </button>
                       )}
-                    </span>
-                    <span className="mission-row-actions">
-                      <button className="icon-button" disabled={index === 0} onClick={() => void moveMission(mission, -1)} type="button" aria-label={`Mover ${mission.title} para cima`}>↑</button>
-                      <button className="icon-button" disabled={index === list.length - 1} onClick={() => void moveMission(mission, 1)} type="button" aria-label={`Mover ${mission.title} para baixo`}>↓</button>
-                      <button className="icon-button" onClick={() => setEditingMission(mission.id)} type="button" aria-label={`Editar ${mission.title}`}>✎</button>
-                      <button className="icon-button" onClick={() => void handleDeleteMission(mission)} type="button" aria-label={`Excluir ${mission.title}`}><Trash2 size={12} /></button>
                     </span>
                   </>
                 )}
@@ -409,6 +444,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           <summary>Importar checklist</summary>
           <form onSubmit={handleImportMissions}>
             <p className="form-help">Cole uma missão por linha ou um array JSON com <code>title</code>, <code>chapter</code>, <code>category</code> e <code>referenceUrl</code>. Máximo de 100 por importação.</p>
+            <p className="form-help">Missões já cadastradas com o mesmo título e capítulo serão ignoradas, preservando o progresso.</p>
             <label className="form-field">
               Categoria padrão
               <select value={importCategory} onChange={(event) => {
@@ -422,10 +458,15 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
               <span className="sr-only">Lista de missões para importar</span>
               <textarea rows={5} value={importText} onChange={(event) => setImportText(event.target.value)} placeholder={'- Primeira missão\n- Segunda missão'} required />
             </label>
+            <p className="form-help">Categorias informadas no JSON têm prioridade. A categoria padrão é usada apenas nas missões sem categoria.</p>
+            <label className="mission-import-category-override">
+              <input type="checkbox" checked={overrideImportCategory} onChange={(event) => setOverrideImportCategory(event.target.checked)} />
+              Aplicar {getMissionCategoryLabel(importCategory)} a todas as novas missões, substituindo a categoria do JSON
+            </label>
             {importError && <p className="catalog-message" role="alert">{importError}</p>}
-            {importSuccess && <p className="catalog-message" role="status">{importSuccess}</p>}
+            {importSuccess && <p className="catalog-message" role="status" tabIndex={-1} ref={importFeedbackRef}>{importSuccess}</p>}
             <button className="button button-secondary" disabled={importing} type="submit">
-              {importing ? 'Importando…' : 'Importar missões'}
+              Revisar importação
             </button>
           </form>
         </details>
@@ -454,6 +495,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
             <span className="sr-only">Link de guia externo (opcional)</span>
             <input type="url" maxLength={2048} value={missionUrl} onChange={(event) => setMissionUrl(event.target.value)} placeholder="Link de guia externo (https://)" />
           </label>
+          {addMissionError && <p className="catalog-message" role="alert">{addMissionError}</p>}
           <button className="button button-secondary" disabled={saving} type="submit"><Plus size={14} /> Adicionar missão</button>
         </form>
 
@@ -466,6 +508,17 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
         </button>
       </div>
     </dialog>
+    {importReview && importReview.gameId === game.id && (
+      <MissionImportConfirmation
+        gameTitle={game.title}
+        drafts={importReview.drafts}
+        existing={game.missions}
+        busy={importing}
+        error={importError}
+        onCancel={() => { if (!importPendingRef.current) { setImportReview(null); setImportError(null) } }}
+        onConfirm={(missions, skipped) => void confirmImportMissions(missions, skipped)}
+      />
+    )}
     {guidePreview && (
       <dialog
         aria-describedby="guide-preview-description"
