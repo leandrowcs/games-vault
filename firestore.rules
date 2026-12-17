@@ -44,18 +44,37 @@ service cloud.firestore {
         || (text(data.referenceUrl, 9, 2048) && data.referenceUrl.matches('^https://.*$'));
     }
 
+    function validGuide() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'title', 'source', 'url', 'platform', 'language',
+          'createdAt', 'updatedAt'
+        ])
+        && text(data.title, 1, 160)
+        && data.source in ['official', 'ign', 'youtube', 'strategywiki', 'gamefaqs', 'other']
+        && text(data.url, 9, 2048)
+        && data.url.matches('^https://.*$')
+        && nullableText(data, 'platform', 120)
+        && text(data.language, 2, 32)
+        && text(data.createdAt, 1, 40)
+        && text(data.updatedAt, 1, 40);
+    }
+
     function validMission() {
       let data = request.resource.data;
       return data.keys().hasOnly([
-          'title', 'chapter', 'sortOrder', 'status', 'referenceUrl',
+          'title', 'chapter', 'category', 'sortOrder', 'status', 'referenceUrl',
           'createdAt', 'updatedAt'
         ])
         && text(data.title, 1, 160)
         && nullableText(data, 'chapter', 120)
+        && (!('category' in data) || data.category in [
+          'main', 'side', 'challenge', 'collectible', 'achievement', 'other'
+        ])
         && data.sortOrder is int
         && data.sortOrder >= 0
         && data.sortOrder <= 1000000000
-        && data.status in ['pending', 'completed']
+        && data.status in ['pending', 'in-progress', 'completed']
         && validReferenceUrl(data)
         && text(data.createdAt, 1, 40)
         && text(data.updatedAt, 1, 40);
@@ -68,6 +87,11 @@ service cloud.firestore {
       match /missions/{missionId} {
         allow read, delete: if owner(uid);
         allow create, update: if owner(uid) && validMission();
+      }
+
+      match /guides/{guideId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && validGuide();
       }
     }
 

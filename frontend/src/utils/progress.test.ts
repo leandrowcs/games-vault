@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getProgress } from './progress'
+import { getCategoryProgress, getProgress } from './progress'
 
 describe('getProgress', () => {
   it('uses the saved manual percentage when there are no missions', () => {
@@ -14,5 +14,16 @@ describe('getProgress', () => {
   it('derives progress from completed missions when the list is not empty', () => {
     expect(getProgress([{ status: 'completed' }, { status: 'pending' }, { status: 'pending' }], 80)).toBe(33)
     expect(getProgress([{ status: 'completed' }, { status: 'completed' }], 0)).toBe(100)
+  })
+
+  it('calculates independent progress for mission categories', () => {
+    expect(getCategoryProgress([
+      { category: 'main', status: 'completed' },
+      { category: 'main', status: 'in-progress' },
+      { category: 'side', status: 'pending' },
+    ])).toEqual([
+      { category: 'main', label: 'História principal', completed: 1, total: 2, percentage: 50 },
+      { category: 'side', label: 'Missões secundárias', completed: 0, total: 1, percentage: 0 },
+    ])
   })
 })

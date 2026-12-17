@@ -16,8 +16,12 @@ const game: Game = {
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   missions: [
-    { id: 'later', title: 'Later', chapter: null, sortOrder: 20, status: 'pending', referenceUrl: null, createdAt: '', updatedAt: '' },
-    { id: 'first', title: 'First', chapter: null, sortOrder: 10, status: 'completed', referenceUrl: 'https://example.com', createdAt: '', updatedAt: '' },
+    { id: 'later', title: 'Later', chapter: null, category: 'main', sortOrder: 20, status: 'pending', referenceUrl: null, createdAt: '', updatedAt: '' },
+    { id: 'first', title: 'First', chapter: null, category: 'main', sortOrder: 10, status: 'completed', referenceUrl: 'https://example.com', createdAt: '', updatedAt: '' },
+  ],
+  guides: [
+    { id: 'guide-later', title: 'Later guide', source: 'other', url: 'https://example.com/later', platform: null, language: 'en', createdAt: '2026-01-02T00:00:00.000Z', updatedAt: '' },
+    { id: 'guide-first', title: 'First guide', source: 'ign', url: 'https://example.com/first', platform: 'PS5', language: 'en', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '' },
   ],
 }
 
@@ -34,6 +38,7 @@ describe('createLibraryBackup', () => {
         manualProgress: 42,
         notes: 'Player note',
         missions: [{ id: 'first' }, { id: 'later' }],
+        guides: [{ id: 'guide-later' }, { id: 'guide-first' }],
       }],
     })
     expect(game.missions[0]?.id).toBe('later')

@@ -27,6 +27,12 @@ npm run dev
 
 O formulário permite buscar um título no IGDB e importar nome, plataformas e capa. O cadastro manual continua disponível como fallback. Status e progresso são sempre dados pessoais do jogador. Não use credenciais da IGN: o app guarda apenas links https externos e o progresso pessoal.
 
+## Progresso e guias
+
+No detalhe do jogo, missões podem ser organizadas por história principal, missões secundárias, desafios, colecionáveis, troféus/conquistas e outros. O progresso geral é calculado pelas missões concluídas; sem missões, usa o percentual manual persistido. Cada missão também pode ficar não iniciada, em andamento ou concluída.
+
+O importador aceita uma missão por linha ou JSON (até 100 itens por operação), com categoria padrão configurável. Use-o apenas para checklists próprios ou conteúdo que você tenha autorização para importar. O app não lê nem extrai conteúdo de links da IGN ou de outros guias. Guias são salvos como links HTTPS externos; ao selecioná-los, um modal mostra os detalhes e abre a fonte original em uma nova aba. Há também atalhos de busca para IGN, YouTube, StrategyWiki e GameFAQs.
+
 ## Configurar a busca IGDB
 
 1. Acesse o [Twitch Developer Console](https://dev.twitch.tv/console/apps) com sua conta Twitch e registre um aplicativo. Escolha um tipo de cliente confidencial, pois as credenciais serão usadas somente no servidor. Se o formulário exigir uma URL de redirecionamento, informe a origem do seu app; o fluxo atual de credenciais de aplicativo não usa esse redirecionamento.

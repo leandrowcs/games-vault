@@ -5,16 +5,20 @@ import {
   onSnapshot,
   setDoc,
   updateDoc,
+  writeBatch,
   type DocumentData,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { firestore } from '../lib/firebase'
+import { guideSources, missionCategories, missionStatuses } from '../types/game'
 import type {
   Game,
   GameChanges,
   GameDraft,
   GameRecord,
   GameStatus,
+  Guide,
+  GuideDraft,
   Mission,
   MissionChanges,
   MissionDraft,
@@ -27,6 +31,9 @@ export interface SyncState {
 }
 
 const statusValues: readonly string[] = ['playing', 'backlog', 'paused', 'completed', 'abandoned']
+const missionStatusValues: readonly string[] = missionStatuses.map(({ id }) => id)
+const missionCategoryValues: readonly string[] = missionCategories.map(({ id }) => id)
+const guideSourceValues: readonly string[] = guideSources.map(({ id }) => id)
 
 function database() {
   if (!firestore) throw new Error('Firebase não está configurado neste ambiente.')
@@ -62,6 +69,7 @@ function parseGame(id: string, value: DocumentData): Game {
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
     missions: [],
+    guides: [],
   }
 }
 
@@ -70,7 +78,8 @@ function parseMission(id: string, value: DocumentData): Mission {
     typeof value.title !== 'string' ||
     typeof value.sortOrder !== 'number' ||
     typeof value.status !== 'string' ||
-    !['pending', 'completed'].includes(value.status) ||
+    !missionStatusValues.includes(value.status) ||
+    (value.category !== undefined && (typeof value.category !== 'string' || !missionCategoryValues.includes(value.category))) ||
     typeof value.createdAt !== 'string' ||
     typeof value.updatedAt !== 'string'
   ) {
@@ -81,9 +90,48 @@ function parseMission(id: string, value: DocumentData): Mission {
     id,
     title: value.title,
     chapter: typeof value.chapter === 'string' ? value.chapter : null,
+    category: missionCategories.find(({ id: categoryId }) => categoryId === value.category)?.id ?? 'main',
     sortOrder: value.sortOrder,
     status: value.status as MissionStatus,
     referenceUrl: typeof value.referenceUrl === 'string' ? value.referenceUrl : null,
+    createdAt: value.createdAt,
+    updatedAt: value.updatedAt,
+  }
+}
+
+function parseGuide(id: string, value: DocumentData): Guide {
+  if (
+    typeof value.title !== 'string' ||
+    typeof value.source !== 'string' ||
+    !guideSourceValues.includes(value.source) ||
+    typeof value.url !== 'string' ||
+    !isSafeHttpsUrl(value.url) ||
+    typeof value.language !== 'string' ||
+    typeof value.createdAt !== 'string' ||
+    typeof value.updatedAt !== 'string'
+  ) {
+    throw new Error(`O guia ${id} contém dados inválidos.`)
+  }
+
+  function isSafeHttpsUrl(value: string): boolean {
+    try {
+      const url = new URL(value)
+      return url.protocol === 'https:' && !url.username && !url.password && url.toString().length <= 2048
+    } catch {
+      return false
+    }
+  }
+
+  const source = guideSources.find(({ id: sourceId }) => sourceId === value.source)
+  if (!source) throw new Error(`O guia ${id} contém uma fonte inválida.`)
+
+  return {
+    id,
+    title: value.title,
+    source: source.id,
+    url: value.url,
+    platform: typeof value.platform === 'string' ? value.platform : null,
+    language: value.language,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
   }
@@ -97,8 +145,11 @@ export function subscribeToLibrary(
   const db = database()
   const gamesRef = collection(db, 'users', uid, 'games')
   const missionListeners = new Map<string, Unsubscribe>()
+  const guideListeners = new Map<string, Unsubscribe>()
   const missionsByGame = new Map<string, Mission[]>()
+  const guidesByGame = new Map<string, Guide[]>()
   const missionSyncByGame = new Map<string, SyncState>()
+  const guideSyncByGame = new Map<string, SyncState>()
   let games: Game[] = []
   let gamesSync: SyncState = { pendingWrites: false, fromCache: true }
   let disposed = false
@@ -106,15 +157,22 @@ export function subscribeToLibrary(
   function emit() {
     if (disposed) return
     const missionSync = [...missionSyncByGame.values()]
+    const guideSync = [...guideSyncByGame.values()]
     onChange(
       games.map((game) => ({
         ...game,
         missions: [...(missionsByGame.get(game.id) ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
+        guides: [...(guidesByGame.get(game.id) ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       })),
       {
         pendingWrites:
-          gamesSync.pendingWrites || missionSync.some((sync) => sync.pendingWrites),
-        fromCache: gamesSync.fromCache || missionSync.some((sync) => sync.fromCache),
+          gamesSync.pendingWrites ||
+          missionSync.some((sync) => sync.pendingWrites) ||
+          guideSync.some((sync) => sync.pendingWrites),
+        fromCache:
+          gamesSync.fromCache ||
+          missionSync.some((sync) => sync.fromCache) ||
+          guideSync.some((sync) => sync.fromCache),
       },
     )
   }
@@ -141,31 +199,65 @@ export function subscribeToLibrary(
             missionSyncByGame.delete(gameId)
           }
         }
+        for (const [gameId, unsubscribe] of guideListeners) {
+          if (!gameIds.has(gameId)) {
+            unsubscribe()
+            guideListeners.delete(gameId)
+            guidesByGame.delete(gameId)
+            guideSyncByGame.delete(gameId)
+          }
+        }
 
         for (const game of games) {
-          if (missionListeners.has(game.id)) continue
-          const missionsRef = collection(db, 'users', uid, 'games', game.id, 'missions')
-          const unsubscribe = onSnapshot(
-            missionsRef,
-            { includeMetadataChanges: true },
-            (snapshot) => {
-              try {
-                missionsByGame.set(
-                  game.id,
-                  snapshot.docs.map((mission) => parseMission(mission.id, mission.data())),
-                )
-                missionSyncByGame.set(game.id, {
-                  pendingWrites: snapshot.metadata.hasPendingWrites,
-                  fromCache: snapshot.metadata.fromCache,
-                })
-                emit()
-              } catch (error) {
-                onError(error instanceof Error ? error : new Error('Não foi possível ler as missões.'))
-              }
-            },
-            onError,
-          )
-          missionListeners.set(game.id, unsubscribe)
+          if (!missionListeners.has(game.id)) {
+            const missionsRef = collection(db, 'users', uid, 'games', game.id, 'missions')
+            const unsubscribe = onSnapshot(
+              missionsRef,
+              { includeMetadataChanges: true },
+              (snapshot) => {
+                try {
+                  missionsByGame.set(
+                    game.id,
+                    snapshot.docs.map((mission) => parseMission(mission.id, mission.data())),
+                  )
+                  missionSyncByGame.set(game.id, {
+                    pendingWrites: snapshot.metadata.hasPendingWrites,
+                    fromCache: snapshot.metadata.fromCache,
+                  })
+                  emit()
+                } catch (error) {
+                  onError(error instanceof Error ? error : new Error('Não foi possível ler as missões.'))
+                }
+              },
+              onError,
+            )
+            missionListeners.set(game.id, unsubscribe)
+          }
+
+          if (!guideListeners.has(game.id)) {
+            const guidesRef = collection(db, 'users', uid, 'games', game.id, 'guides')
+            const unsubscribe = onSnapshot(
+              guidesRef,
+              { includeMetadataChanges: true },
+              (snapshot) => {
+                try {
+                  guidesByGame.set(
+                    game.id,
+                    snapshot.docs.map((guide) => parseGuide(guide.id, guide.data())),
+                  )
+                  guideSyncByGame.set(game.id, {
+                    pendingWrites: snapshot.metadata.hasPendingWrites,
+                    fromCache: snapshot.metadata.fromCache,
+                  })
+                  emit()
+                } catch (error) {
+                  onError(error instanceof Error ? error : new Error('Não foi possível ler os guias.'))
+                }
+              },
+              onError,
+            )
+            guideListeners.set(game.id, unsubscribe)
+          }
         }
 
         emit()
@@ -180,7 +272,9 @@ export function subscribeToLibrary(
     disposed = true
     unsubscribeGames()
     for (const unsubscribe of missionListeners.values()) unsubscribe()
+    for (const unsubscribe of guideListeners.values()) unsubscribe()
     missionListeners.clear()
+    guideListeners.clear()
   }
 }
 
@@ -207,6 +301,21 @@ export async function addMission(uid: string, gameId: string, draft: MissionDraf
   await setDoc(missionRef, { ...draft, createdAt: now, updatedAt: now })
 }
 
+export async function importMissions(uid: string, gameId: string, drafts: MissionDraft[]): Promise<void> {
+  const db = database()
+  if (drafts.length === 0 || drafts.length > 100) {
+    throw new Error('Importe entre 1 e 100 missões por vez.')
+  }
+
+  const missionsRef = collection(db, 'users', uid, 'games', gameId, 'missions')
+  const batch = writeBatch(db)
+  const now = new Date().toISOString()
+  for (const draft of drafts) {
+    batch.set(doc(missionsRef), { ...draft, createdAt: now, updatedAt: now })
+  }
+  await batch.commit()
+}
+
 export async function updateMission(
   uid: string,
   gameId: string,
@@ -221,4 +330,15 @@ export async function updateMission(
 
 export async function removeMission(uid: string, gameId: string, missionId: string): Promise<void> {
   await deleteDoc(doc(database(), 'users', uid, 'games', gameId, 'missions', missionId))
+}
+
+export async function addGuide(uid: string, gameId: string, draft: GuideDraft): Promise<void> {
+  const db = database()
+  const guideRef = doc(collection(db, 'users', uid, 'games', gameId, 'guides'))
+  const now = new Date().toISOString()
+  await setDoc(guideRef, { ...draft, createdAt: now, updatedAt: now })
+}
+
+export async function removeGuide(uid: string, gameId: string, guideId: string): Promise<void> {
+  await deleteDoc(doc(database(), 'users', uid, 'games', gameId, 'guides', guideId))
 }

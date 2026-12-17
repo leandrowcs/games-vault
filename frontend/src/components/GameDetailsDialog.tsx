@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ExternalLink, Plus, Trash2, X } from 'lucide-react'
-import { addMission, removeMission, updateMission } from '../services/gameRepository'
-import type { Game, GameStatus, Mission } from '../types/game'
-import { gameStatuses } from '../types/game'
-import { getProgress } from '../utils/progress'
+import { addGuide, addMission, importMissions, removeGuide, removeMission, updateMission } from '../services/gameRepository'
+import type { Game, GameStatus, Guide, GuideSource, Mission, MissionCategory } from '../types/game'
+import { gameStatuses, guideSources, missionCategories, missionStatuses } from '../types/game'
+import { parseMissionImport } from '../utils/missionImport'
+import { getCategoryProgress, getProgress } from '../utils/progress'
 
 interface GameDetailsDialogProps {
   game: Game
@@ -13,15 +14,35 @@ interface GameDetailsDialogProps {
   onError: (message: string) => void
 }
 
+interface GuidePreview {
+  title: string
+  url: string
+  metadata: string
+}
+
 export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: GameDetailsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const guidePreviewDialogRef = useRef<HTMLDialogElement>(null)
   const [status, setStatus] = useState(game.status)
   const [manualProgress, setManualProgress] = useState(game.manualProgress)
   const [notes, setNotes] = useState(game.notes)
   const [missionTitle, setMissionTitle] = useState('')
   const [missionChapter, setMissionChapter] = useState('')
   const [missionUrl, setMissionUrl] = useState('')
+  const [missionCategory, setMissionCategory] = useState<MissionCategory>('main')
+  const [importCategory, setImportCategory] = useState<MissionCategory>('main')
+  const [importText, setImportText] = useState('')
+  const [importError, setImportError] = useState<string | null>(null)
+  const [importSuccess, setImportSuccess] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  const [guideTitle, setGuideTitle] = useState('')
+  const [guideSource, setGuideSource] = useState<GuideSource>('official')
+  const [guideUrl, setGuideUrl] = useState('')
+  const [guidePlatform, setGuidePlatform] = useState('')
+  const [guideLanguage, setGuideLanguage] = useState('pt-BR')
+  const [savingGuide, setSavingGuide] = useState(false)
   const [editingMission, setEditingMission] = useState<string | null>(null)
+  const [guidePreview, setGuidePreview] = useState<GuidePreview | null>(null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -29,8 +50,15 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
+  useEffect(() => {
+    const dialog = guidePreviewDialogRef.current
+    if (guidePreview && dialog && !dialog.open) dialog.showModal()
+  }, [guidePreview])
+
   const progress = getProgress(game.missions, manualProgress)
+  const categoryProgress = getCategoryProgress(game.missions)
   const completedCount = game.missions.filter((mission) => mission.status === 'completed').length
+  const guideSearches = createGuideSearches(game)
 
   async function saveGameDetails() {
     setSaving(true)
@@ -58,6 +86,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
       await addMission(uid, game.id, {
         title,
         chapter: missionChapter.trim() || null,
+        category: missionCategory,
         sortOrder: game.missions.reduce((maximum, mission) => Math.max(maximum, mission.sortOrder), -1000) + 1000,
         status: 'pending',
         referenceUrl,
@@ -72,11 +101,76 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     }
   }
 
-  async function changeMission(mission: Mission, changes: Parameters<typeof updateMission>[3]) {
+  async function handleImportMissions(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setImporting(true)
+    setImportError(null)
+    setImportSuccess(null)
+    try {
+      const lastSortOrder = game.missions.reduce((maximum, mission) => Math.max(maximum, mission.sortOrder), -1000)
+      const drafts = parseMissionImport(importText, importCategory, lastSortOrder)
+      await importMissions(uid, game.id, drafts)
+      setImportText('')
+      setImportSuccess(`${drafts.length} missões importadas.`)
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'Não foi possível importar as missões.')
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  async function handleAddGuide(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const title = guideTitle.trim()
+    const url = safeHttpsUrl(guideUrl)
+    const language = guideLanguage.trim()
+    if (!title || title.length > 160 || !url || language.length < 2 || language.length > 32) {
+      onError('Informe um título, idioma e link HTTPS válidos para o guia.')
+      return
+    }
+
+    setSavingGuide(true)
+    try {
+      await addGuide(uid, game.id, {
+        title,
+        source: guideSource,
+        url,
+        platform: guidePlatform || null,
+        language,
+      })
+      setGuideTitle('')
+      setGuideUrl('')
+    } catch (error) {
+      onError(error instanceof Error ? error.message : 'Não foi possível salvar o guia.')
+    } finally {
+      setSavingGuide(false)
+    }
+  }
+
+  async function handleDeleteGuide(guide: Guide) {
+    try {
+      await removeGuide(uid, game.id, guide.id)
+    } catch (error) {
+      onError(error instanceof Error ? error.message : 'Não foi possível remover o guia.')
+    }
+  }
+
+  function openMissionGuide(mission: Mission) {
+    const url = safeHttpsUrl(mission.referenceUrl ?? '')
+    if (!url) {
+      onError('O link deste guia não é um endereço HTTPS válido.')
+      return
+    }
+    setGuidePreview({ title: mission.title, url, metadata: 'Guia externo associado à missão' })
+  }
+
+  async function changeMission(mission: Mission, changes: Parameters<typeof updateMission>[3]): Promise<boolean> {
     try {
       await updateMission(uid, game.id, mission.id, changes)
+      return true
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Não foi possível atualizar a missão.')
+      return false
     }
   }
 
@@ -105,17 +199,27 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     const title = String(formData.get('title') ?? '').trim()
     const chapter = String(formData.get('chapter') ?? '').trim()
     const rawUrl = String(formData.get('referenceUrl') ?? '').trim()
+    const categoryValue = String(formData.get('category') ?? '')
+    const statusValue = String(formData.get('status') ?? '')
+    const category = missionCategories.find((item) => item.id === categoryValue)?.id
+    const missionStatus = missionStatuses.find((item) => item.id === statusValue)?.id
     const referenceUrl = safeHttpsUrl(rawUrl)
     if (!title) return
+    if (!category || !missionStatus) {
+      onError('Selecione uma categoria e um estado válidos para a missão.')
+      return
+    }
     if (rawUrl && !referenceUrl) {
       onError('O link da missão deve começar com https://')
       return
     }
-    await changeMission(mission, { title, chapter: chapter || null, referenceUrl })
-    setEditingMission(null)
+    if (await changeMission(mission, { title, chapter: chapter || null, category, status: missionStatus, referenceUrl })) {
+      setEditingMission(null)
+    }
   }
 
   return (
+    <>
     <dialog className="app-dialog detail-dialog" ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="game-detail-heading">
       <div className="dialog-header">
         <div>
@@ -147,6 +251,81 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           </div>
         </div>
 
+        <section className="guide-section" aria-labelledby="guides-heading">
+          <div className="mission-heading">
+            <h3 id="guides-heading">Guias rápidos</h3>
+            <span>Links externos; confira plataforma e versão</span>
+          </div>
+          <div className="guide-search-links">
+            {guideSearches.map((search) => (
+              <a key={search.id} className="guide-search-link" href={search.url} target="_blank" rel="noopener noreferrer">
+                {search.label}<ExternalLink size={11} />
+              </a>
+            ))}
+          </div>
+          {game.guides.length > 0 && (
+            <ul className="guide-list" aria-label="Guias salvos">
+              {game.guides.map((guide) => (
+                <li className="guide-row" key={guide.id}>
+                  <button
+                    className="guide-row-open"
+                    onClick={() => setGuidePreview({
+                      title: guide.title,
+                      url: guide.url,
+                      metadata: [getGuideSourceLabel(guide.source), guide.platform, guide.language].filter(Boolean).join(' · '),
+                    })}
+                    type="button"
+                  >
+                    <strong>{guide.title}</strong>
+                    <span>{getGuideSourceLabel(guide.source)}{guide.platform ? ` · ${guide.platform}` : ''} · {guide.language}</span>
+                  </button>
+                  <button className="icon-button" onClick={() => void handleDeleteGuide(guide)} type="button" aria-label={`Remover guia ${guide.title}`}>
+                    <Trash2 size={12} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <details className="guide-add-details">
+            <summary>Salvar um link de guia</summary>
+            <form className="guide-add" onSubmit={handleAddGuide}>
+              <label className="form-field">
+                Nome do guia
+                <input maxLength={160} value={guideTitle} onChange={(event) => setGuideTitle(event.target.value)} placeholder="Ex.: Walkthrough completo" required />
+              </label>
+              <label className="form-field">
+                Link HTTPS
+                <input type="url" maxLength={2048} value={guideUrl} onChange={(event) => setGuideUrl(event.target.value)} placeholder="https://" required />
+              </label>
+              <div className="guide-add-fields">
+                <label className="form-field">
+                  Fonte
+                  <select value={guideSource} onChange={(event) => {
+                    const source = guideSources.find((item) => item.id === event.target.value)
+                    if (source) setGuideSource(source.id)
+                  }}>
+                    {guideSources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
+                  </select>
+                </label>
+                <label className="form-field">
+                  Plataforma
+                  <select value={guidePlatform} onChange={(event) => setGuidePlatform(event.target.value)}>
+                    <option value="">Todas</option>
+                    {game.platforms.map((platform) => <option key={platform} value={platform}>{platform}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label className="form-field">
+                Idioma
+                <input maxLength={32} value={guideLanguage} onChange={(event) => setGuideLanguage(event.target.value)} placeholder="pt-BR" required />
+              </label>
+              <button className="button button-secondary" disabled={savingGuide} type="submit">
+                <Plus size={14} /> {savingGuide ? 'Salvando…' : 'Salvar guia'}
+              </button>
+            </form>
+          </details>
+        </section>
+
         {game.missions.length === 0 && (
           <div className="manual-progress">
             <label className="form-field" htmlFor="manual-progress">
@@ -160,16 +339,35 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           <h3>Missões</h3>
           <span>{game.missions.length === 0 ? 'Adicione missões para calcular o progresso' : `${game.missions.length} no total`}</span>
         </div>
+        {categoryProgress.length > 0 && (
+          <div className="mission-category-progress" aria-label="Progresso por categoria">
+            {categoryProgress.map((item) => (
+              <div className="category-progress-item" key={item.category}>
+                <div><span>{item.label}</span><strong>{item.completed}/{item.total} · {item.percentage}%</strong></div>
+                <div className="progress-track" role="progressbar" aria-label={`${item.label}: ${item.percentage}%`} aria-valuenow={item.percentage} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: `${item.percentage}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {game.missions.length > 0 && (
           <ul className="mission-list">
             {[...game.missions].sort((a, b) => a.sortOrder - b.sortOrder).map((mission, index, list) => (
-              <li className={mission.status === 'completed' ? 'mission-row completed' : 'mission-row'} key={mission.id}>
+              <li className={`mission-row${mission.status === 'completed' ? ' completed' : ''}${mission.status === 'in-progress' ? ' in-progress' : ''}`} key={mission.id}>
                 {editingMission === mission.id ? (
                   <form className="mission-copy mission-edit-form" onSubmit={(event) => handleMissionEdit(event, mission)}>
                     <input name="title" defaultValue={mission.title} aria-label="Nome da missão" maxLength={160} required />
                     <input name="chapter" defaultValue={mission.chapter ?? ''} aria-label="Capítulo ou região" maxLength={120} placeholder="Capítulo ou região" />
+                    <select name="category" aria-label="Categoria da missão" defaultValue={mission.category}>
+                      {missionCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+                    </select>
+                    <select name="status" aria-label="Estado da missão" defaultValue={mission.status}>
+                      {missionStatuses.map((missionStatus) => <option key={missionStatus.id} value={missionStatus.id}>{missionStatus.label}</option>)}
+                    </select>
                     <input name="referenceUrl" defaultValue={mission.referenceUrl ?? ''} aria-label="Link externo" type="url" placeholder="https://" />
                     <button className="text-button" type="submit">Salvar</button>
+                    <button className="text-button" onClick={() => setEditingMission(null)} type="button">Cancelar</button>
                   </form>
                 ) : (
                   <>
@@ -182,11 +380,12 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
                     />
                     <span className="mission-copy">
                       <span className="mission-name">{mission.title}</span>
+                      <span className="mission-category-label">{getMissionCategoryLabel(mission.category)} · {getMissionStatusLabel(mission.status)}</span>
                       {mission.chapter && <span className="mission-caption">{mission.chapter}</span>}
-                      {mission.referenceUrl && (
-                        <a className="reference-link" href={mission.referenceUrl} target="_blank" rel="noopener noreferrer">
-                          Abrir guia externo <ExternalLink size={11} />
-                        </a>
+                      {mission.referenceUrl && safeHttpsUrl(mission.referenceUrl) && (
+                        <button className="reference-link" onClick={() => openMissionGuide(mission)} type="button">
+                          Ver detalhes do guia <ExternalLink size={11} />
+                        </button>
                       )}
                     </span>
                     <span className="mission-row-actions">
@@ -202,6 +401,31 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           </ul>
         )}
 
+        <details className="mission-import">
+          <summary>Importar checklist</summary>
+          <form onSubmit={handleImportMissions}>
+            <p className="form-help">Cole uma missão por linha ou um array JSON com <code>title</code>, <code>chapter</code>, <code>category</code> e <code>referenceUrl</code>. Máximo de 100 por importação.</p>
+            <label className="form-field">
+              Categoria padrão
+              <select value={importCategory} onChange={(event) => {
+                const category = missionCategories.find((item) => item.id === event.target.value)
+                if (category) setImportCategory(category.id)
+              }}>
+                {missionCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+              </select>
+            </label>
+            <label className="form-field">
+              <span className="sr-only">Lista de missões para importar</span>
+              <textarea rows={5} value={importText} onChange={(event) => setImportText(event.target.value)} placeholder={'- Primeira missão\n- Segunda missão'} required />
+            </label>
+            {importError && <p className="catalog-message" role="alert">{importError}</p>}
+            {importSuccess && <p className="catalog-message" role="status">{importSuccess}</p>}
+            <button className="button button-secondary" disabled={importing} type="submit">
+              {importing ? 'Importando…' : 'Importar missões'}
+            </button>
+          </form>
+        </details>
+
         <form className="mission-add" onSubmit={handleAddMission}>
           <div className="mission-add-fields">
             <label className="form-field">
@@ -211,6 +435,15 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
             <label className="form-field">
               <span className="sr-only">Capítulo ou região</span>
               <input maxLength={120} value={missionChapter} onChange={(event) => setMissionChapter(event.target.value)} placeholder="Capítulo / região" />
+            </label>
+            <label className="form-field">
+              <span className="sr-only">Categoria da nova missão</span>
+              <select value={missionCategory} onChange={(event) => {
+                const category = missionCategories.find((item) => item.id === event.target.value)
+                if (category) setMissionCategory(category.id)
+              }}>
+                {missionCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+              </select>
             </label>
           </div>
           <label className="form-field">
@@ -229,6 +462,34 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
         </button>
       </div>
     </dialog>
+    {guidePreview && (
+      <dialog
+        aria-describedby="guide-preview-description"
+        aria-labelledby="guide-preview-heading"
+        className="app-dialog guide-preview-dialog"
+        onCancel={() => setGuidePreview(null)}
+        onClose={() => setGuidePreview(null)}
+        ref={guidePreviewDialogRef}
+      >
+        <div className="dialog-header">
+          <div>
+            <p className="eyebrow">GUIA EXTERNO</p>
+            <h2 id="guide-preview-heading">{guidePreview.title}</h2>
+            <p>{guidePreview.metadata}</p>
+          </div>
+          <button className="icon-button" onClick={() => guidePreviewDialogRef.current?.close()} type="button" aria-label="Fechar detalhes do guia">
+            <X size={16} />
+          </button>
+        </div>
+        <div className="guide-preview-body">
+          <p id="guide-preview-description">O walkthrough continua hospedado na fonte original. Abra-o em uma nova aba para consultar o conteúdo.</p>
+          <a className="button button-primary" href={guidePreview.url} rel="noopener noreferrer" target="_blank">
+            Abrir walkthrough <ExternalLink size={14} />
+          </a>
+        </div>
+      </dialog>
+    )}
+    </>
   )
 }
 
@@ -242,4 +503,47 @@ function safeHttpsUrl(value: string): string | null {
   } catch {
     return null
   }
+}
+
+function getMissionCategoryLabel(category: MissionCategory): string {
+  return missionCategories.find((item) => item.id === category)?.label ?? 'Outros'
+}
+
+function getMissionStatusLabel(status: Mission['status']): string {
+  return missionStatuses.find((item) => item.id === status)?.label ?? 'Não iniciada'
+}
+
+function getGuideSourceLabel(source: GuideSource): string {
+  return guideSources.find((item) => item.id === source)?.label ?? 'Outro'
+}
+
+function createGuideSearches(game: Game) {
+  const gameQuery = `${game.title} ${game.platforms.join(' ')}`.trim()
+  return [
+    {
+      id: 'ign',
+      label: 'IGN',
+      url: `https://www.google.com/search?q=${encodeURIComponent(`site:ign.com/wikis ${gameQuery} walkthrough`)}`,
+    },
+    {
+      id: 'youtube',
+      label: 'YouTube',
+      url: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${gameQuery} walkthrough guide`)}`,
+    },
+    {
+      id: 'strategywiki',
+      label: 'StrategyWiki',
+      url: `https://strategywiki.org/w/index.php?search=${encodeURIComponent(game.title)}`,
+    },
+    {
+      id: 'gamefaqs',
+      label: 'GameFAQs',
+      url: `https://www.google.com/search?q=${encodeURIComponent(`site:gamefaqs.gamespot.com ${gameQuery} guide`)}`,
+    },
+    {
+      id: 'official',
+      label: 'Buscar guia oficial',
+      url: `https://www.google.com/search?q=${encodeURIComponent(`${gameQuery} official guide`)}`,
+    },
+  ]
 }
