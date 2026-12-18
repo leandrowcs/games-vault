@@ -57,6 +57,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   const [editingMission, setEditingMission] = useState<string | null>(null)
   const [guidePreview, setGuidePreview] = useState<GuidePreview | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showGta6Map, setShowGta6Map] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -389,6 +390,47 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           </details>
         </section>
 
+        {isGta6Title(game.title) && (
+          <section className="gta6-map-section" aria-labelledby="gta6-map-heading">
+            <div className="mission-heading">
+              <h3 id="gta6-map-heading">Mapa interativo</h3>
+              <span>Mapa externo da GTABase</span>
+            </div>
+            <p className="gta6-map-note">
+              O mapa é carregado diretamente da GTABase. Se não aparecer, o site pode não permitir incorporação.
+            </p>
+            <div className="gta6-map-actions">
+              <button
+                className="button button-secondary"
+                type="button"
+                aria-expanded={showGta6Map}
+                aria-controls="gta6-map-frame"
+                onClick={() => setShowGta6Map((shown) => !shown)}
+              >
+                {showGta6Map ? 'Fechar mapa' : 'Carregar mapa aqui'}
+              </button>
+              <a
+                className="guide-search-link"
+                href="https://www.gtabase.com/pt/gta-6/mapa/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir em nova aba <ExternalLink size={12} />
+              </a>
+            </div>
+            {showGta6Map && (
+              <div className="gta6-map-frame" id="gta6-map-frame">
+                <iframe
+                  src="https://www.gtabase.com/pt/gta-6/mapa/"
+                  title="Mapa interativo de GTA 6 no site da GTABase"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            )}
+          </section>
+        )}
+
         {game.missions.length === 0 && (
           <div className="manual-progress">
             <label className="form-field" htmlFor="manual-progress">
@@ -579,6 +621,10 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     )}
     </>
   )
+}
+
+function isGta6Title(title: string): boolean {
+  return /\b(?:gta|grand theft auto)\s*(?:6|vi)\b/i.test(title)
 }
 
 function safeHttpsUrl(value: string): string | null {
