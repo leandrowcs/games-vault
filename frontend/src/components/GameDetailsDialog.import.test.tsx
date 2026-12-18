@@ -96,6 +96,20 @@ describe('mission import confirmation', () => {
     expect(element<HTMLParagraphElement>('.mission-import [role="status"]').textContent).toContain('1 missões importadas')
   })
 
+  it('loads the GTABase map on demand for GTA 6 titles', async () => {
+    await renderGame({ ...game, title: 'Grand Theft Auto VI' })
+    expect(container.querySelector('.gta6-map-frame iframe')).toBeNull()
+    const loadMapButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Carregar mapa aqui')
+    expect(loadMapButton).toBeTruthy()
+    await act(async () => loadMapButton?.click())
+    expect(element<HTMLIFrameElement>('.gta6-map-frame iframe').getAttribute('src')).toBe('https://www.gtabase.com/pt/gta-6/mapa/')
+    expect(container.querySelector('a[href="https://www.gtabase.com/pt/gta-6/mapa/"][target="_blank"]')).toBeTruthy()
+  })
+
+  it('does not show the GTABase map for other games', () => {
+    expect(container.querySelector('.gta6-map-section')).toBeNull()
+  })
+
   it('previews and saves the selected category only when the override is enabled', async () => {
     await prepareImport(true)
     expect(confirmation().textContent).toContain('Desafios')
