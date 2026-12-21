@@ -8,6 +8,7 @@ import { createGame, updateGame } from './services/gameRepository'
 import type { Game, GameDraft, GameStatus } from './types/game'
 import { gameStatuses } from './types/game'
 import { getMainMissions, getProgress } from './utils/progress'
+import { groupGamesByStatus } from './utils/libraryGrouping'
 import { createLibraryBackup } from './utils/libraryBackup'
 import { GameDetailsDialog } from './components/GameDetailsDialog'
 import { GameFormDialog } from './components/GameFormDialog'
@@ -41,6 +42,8 @@ function App() {
       return matchesStatus && matchesQuery
     })
   }, [filter, library.games, query])
+
+  const libraryGroups = useMemo(() => groupGamesByStatus(filteredGames), [filteredGames])
 
   const selectedGame = library.games.find((game) => game.id === selectedGameId) ?? null
   const playingGames = library.games.filter((game) => game.status === 'playing')
@@ -148,9 +151,14 @@ function App() {
         </button>
       </aside>
 
-      <main className="main-content" id="inicio">
+      <main className={view === 'overview' ? 'main-content overview-main' : 'main-content'} id="inicio">
         <header className="topbar">
-          <div className="breadcrumb"><span>Games Vault</span><span className="breadcrumb-divider">/</span>{view === 'overview' ? 'Visão geral' : 'Biblioteca'}</div>
+          <div className="breadcrumb">
+            <img className="topbar-logo" src="/games-vault-logo.svg" alt="" />
+            <span>Games Vault</span>
+            <span className="breadcrumb-divider">/</span>
+            {view === 'overview' ? 'Visão geral' : 'Biblioteca'}
+          </div>
           <div className="topbar-actions">
             <span className={library.pendingWrites ? 'sync-status pending' : 'sync-status'} aria-live="polite">
               <span className="sync-dot" />
@@ -165,7 +173,7 @@ function App() {
           </div>
         </header>
 
-        <div className="page-content">
+        <div className={view === 'overview' ? 'page-content overview-page' : 'page-content'}>
           <section className="welcome-row">
             <div>
               <p className="eyebrow">SEU ESPAÇO DE JOGO</p>
@@ -192,7 +200,7 @@ function App() {
           )}
 
           {view === 'overview' && (
-            <section className="section-block" aria-labelledby="playing-heading">
+            <section className="section-block playing-section" aria-labelledby="playing-heading">
               <div className="section-heading">
                 <div>
                   <p className="eyebrow">CONTINUE DE ONDE PAROU</p>
@@ -203,19 +211,25 @@ function App() {
                 </button>
               </div>
               {library.loading ? (
-                <LoadingScreen label="Carregando sua biblioteca…" compact />
+                <div className="overview-playing-scroll">
+                  <LoadingScreen label="Carregando sua biblioteca…" compact />
+                </div>
               ) : playingGames.length > 0 ? (
-                <div className="game-grid">
-                  {playingGames.slice(0, 3).map((game, index) => (
-                    <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
-                  ))}
+                <div className="overview-playing-scroll">
+                  <div className="game-grid">
+                    {playingGames.map((game, index) => (
+                      <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
+                    ))}
+                  </div>
                 </div>
               ) : (
-                <EmptyState
-                  hasGames={library.games.length > 0}
-                  onAdd={() => setShowAddGame(true)}
-                  onLibrary={() => { setFilter('all'); setView('library') }}
-                />
+                <div className="overview-playing-scroll">
+                  <EmptyState
+                    hasGames={library.games.length > 0}
+                    onAdd={() => setShowAddGame(true)}
+                    onLibrary={() => { setFilter('all'); setView('library') }}
+                  />
+                </div>
               )}
             </section>
           )}
@@ -254,9 +268,19 @@ function App() {
               {library.loading ? (
                 <LoadingScreen label="Carregando sua biblioteca…" compact />
               ) : filteredGames.length > 0 ? (
-                <div className="game-grid">
-                  {filteredGames.map((game, index) => (
-                    <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
+                <div className="library-groups">
+                  {libraryGroups.map((group) => (
+                    <section className="library-status-group" key={group.status} aria-labelledby={`library-${group.status}`}>
+                      <div className="library-group-heading">
+                        <h3 id={`library-${group.status}`}>{group.label}</h3>
+                        <span>{group.games.length}</span>
+                      </div>
+                      <div className="game-grid">
+                        {group.games.map((game, index) => (
+                          <GameCard key={game.id} game={game} index={index} onOpen={() => setSelectedGameId(game.id)} />
+                        ))}
+                      </div>
+                    </section>
                   ))}
                 </div>
               ) : (
