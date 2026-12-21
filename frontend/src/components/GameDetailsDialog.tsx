@@ -6,7 +6,7 @@ import { gameStatuses, guideSources, missionCategories, missionStatuses } from '
 import { parseMissionImport } from '../utils/missionImport'
 import { readMissionImportFile } from '../utils/missionImportFile'
 import { getMissionChapters } from '../utils/missionChapters'
-import { getCategoryProgress, getMainMissions, getProgress } from '../utils/progress'
+import { getCategoryProgress, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
 import { MissionCategoryIcon } from './MissionCategoryIcon'
 import { MissionImportConfirmation } from './MissionImportConfirmation'
@@ -72,8 +72,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     if (importSuccess) importFeedbackRef.current?.focus()
   }, [importSuccess])
 
-  const mainMissions = getMainMissions(game.missions)
-  const progress = getProgress(mainMissions, manualProgress)
+  const progress = getProgress(game.missions, manualProgress)
   const categoryProgress = getCategoryProgress(game.missions)
   const missionChapters = getMissionChapters(game.missions)
   const guideSearches = createGuideSearches(game)
@@ -395,7 +394,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           <h3>Missões</h3>
           <span>{game.missions.length === 0 ? 'Adicione missões para calcular o progresso' : `${game.missions.length} no total`}</span>
         </div>
-        {mainMissions.length === 0 && (
+        {game.missions.length === 0 && (
           <div className="manual-progress">
             <label className="form-field" htmlFor="manual-progress">
               Progresso manual <output htmlFor="manual-progress">{manualProgress}%</output>
@@ -406,7 +405,7 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
 
         <div className="detail-progress">
           <span>Progresso geral</span>
-          <div className="progress-track" role="progressbar" aria-label={`Progresso geral de ${game.title} (missões principais)`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="progress-track" role="progressbar" aria-label={`Progresso geral de ${game.title}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${progress}%` }} />
           </div>
           <strong>{progress}%</strong>
@@ -565,6 +564,9 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
         aria-labelledby="guide-preview-heading"
         className="app-dialog guide-preview-dialog"
         onCancel={() => setGuidePreview(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setGuidePreview(null)
+        }}
         onClose={() => setGuidePreview(null)}
         ref={guidePreviewDialogRef}
       >

@@ -105,19 +105,41 @@ describe('mission import confirmation', () => {
     expect(container.querySelector('iframe')).toBeNull()
   })
 
-  it('shows overall progress based only on main missions in the missions section', async () => {
+  it('shows overall progress based on missions across all categories', async () => {
     await renderGame({
       ...game,
       missions: [
         { id: 'main-done', title: 'Main', chapter: null, category: 'main', status: 'completed', sortOrder: 0, referenceUrl: null, createdAt: '', updatedAt: '' },
         { id: 'main-pending', title: 'Main pending', chapter: null, category: 'main', status: 'pending', sortOrder: 1, referenceUrl: null, createdAt: '', updatedAt: '' },
         { id: 'side-done', title: 'Side', chapter: null, category: 'side', status: 'completed', sortOrder: 2, referenceUrl: null, createdAt: '', updatedAt: '' },
+        { id: 'challenge-pending', title: 'Challenge', chapter: null, category: 'challenge', status: 'pending', sortOrder: 3, referenceUrl: null, createdAt: '', updatedAt: '' },
+        { id: 'collectible-pending', title: 'Collectible', chapter: null, category: 'collectible', status: 'pending', sortOrder: 4, referenceUrl: null, createdAt: '', updatedAt: '' },
       ],
     })
     const overallProgress = element<HTMLDivElement>('.detail-progress')
-    expect(overallProgress.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('50')
-    expect(overallProgress.textContent).toContain('50%')
-    expect(overallProgress.previousElementSibling?.textContent).toContain('Missões')
+    expect(overallProgress.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('40')
+    expect(overallProgress.querySelector('[role="progressbar"]')?.getAttribute('aria-label')).toBe('Progresso geral de Test game')
+    expect(overallProgress.textContent).toContain('40%')
+  })
+
+  it('closes the guide details dialog when clicking its backdrop', async () => {
+    await renderGame({
+      ...game,
+      missions: [{
+        id: 'mission-with-guide', title: 'Mission', chapter: null, category: 'main', status: 'pending',
+        sortOrder: 0, referenceUrl: 'https://example.com/guide', createdAt: '', updatedAt: '',
+      }],
+    })
+    await act(async () => element<HTMLButtonElement>('.reference-link').click())
+    const guideDialog = element<HTMLDialogElement>('.guide-preview-dialog')
+    expect(guideDialog.open).toBe(true)
+
+    await act(async () => element<HTMLDivElement>('.guide-preview-body').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    expect(container.querySelector('.guide-preview-dialog')).not.toBeNull()
+
+    await act(async () => guideDialog.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+
+    expect(container.querySelector('.guide-preview-dialog')).toBeNull()
   })
 
   it('does not show the GTABase map for other games', () => {
