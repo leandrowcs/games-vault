@@ -8,6 +8,10 @@ export interface CategoryProgress {
   percentage: number
 }
 
+export function getMainMissions<T extends Pick<Mission, 'category'>>(missions: readonly T[]): T[] {
+  return missions.filter((mission) => mission.category === 'main')
+}
+
 export function getProgress(
   missions: readonly Pick<Mission, 'status'>[],
   manualProgress: number,

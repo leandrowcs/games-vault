@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { getCategoryProgress, getProgress } from './progress'
+import { getCategoryProgress, getMainMissions, getProgress } from './progress'
 
 describe('getProgress', () => {
+  it('uses only main missions when selecting progress missions', () => {
+    expect(getMainMissions([
+      { category: 'main', status: 'completed' },
+      { category: 'side', status: 'completed' },
+      { category: 'challenge', status: 'pending' },
+    ])).toEqual([{ category: 'main', status: 'completed' }])
+  })
+
   it('uses the saved manual percentage when there are no missions', () => {
     expect(getProgress([], 37)).toBe(37)
   })

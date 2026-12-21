@@ -211,7 +211,7 @@ h1, h2, h3, p { margin-top: 0; }
 .detail-progress { display: flex; align-items: center; gap: 10px; padding: 15px 0; border-bottom: 1px solid #303136; }
 .detail-progress .progress-track { flex: 1; height: 6px; }
 .detail-progress strong { min-width: 35px; color: #8fcfff; text-align: right; font-size: 15px; }
-.detail-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px 0; border-bottom: 1px solid #303136; }
+.detail-toolbar { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 15px 0; border-bottom: 1px solid #303136; }
 .detail-toolbar .form-field { font-size: 13px; }
 .detail-toolbar .form-field input, .detail-toolbar .form-field select { padding: 10px; font-size: 14px; }
 .guide-section { padding: 5px 0 15px; border-bottom: 1px solid #303136; }
@@ -219,10 +219,6 @@ h1, h2, h3, p { margin-top: 0; }
 .guide-search-link { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid #30445e; border-radius: var(--radius); color: #a7d6ff; font-size: 12px; text-decoration: none; }
 .guide-search-link:hover { border-color: #4b739e; background: #1d2b3c; }
 .gta6-map-section { padding: 5px 0 15px; border-bottom: 1px solid #303136; }
-.gta6-map-note { margin: 0 0 10px; color: #9aabc0; font-size: 13px; line-height: 1.5; }
-.gta6-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.gta6-map-frame { height: min(65vh, 720px); min-height: 360px; margin-top: 12px; overflow: hidden; border: 1px solid #30445e; border-radius: var(--radius); background: #0f1723; }
-.gta6-map-frame iframe { width: 100%; height: 100%; border: 0; }
 .guide-list { display: grid; gap: 5px; padding: 0; margin: 10px 0; list-style: none; }
 .guide-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid #26364a; border-radius: var(--radius); background: #192536; }
 .guide-row-open { min-width: 0; flex: 1; display: grid; gap: 5px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
