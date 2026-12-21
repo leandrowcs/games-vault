@@ -15,6 +15,14 @@ vi.mock('../lib/firebase', () => ({
 }))
 
 vi.mock('../services/igdb', () => ({
+  catalogPlatforms: [
+    { id: 'ps5', label: 'PlayStation 5' },
+    { id: 'ps4', label: 'PlayStation 4' },
+    { id: 'xboxSeries', label: 'Xbox Series X|S' },
+    { id: 'xboxOne', label: 'Xbox One' },
+    { id: 'switch', label: 'Nintendo Switch' },
+    { id: 'pc', label: 'PC' },
+  ],
   searchIgdbGames: mocks.searchIgdbGames,
 }))
 
@@ -80,18 +88,24 @@ describe('GameFormDialog', () => {
     })
 
     const searchInput = container.querySelector<HTMLInputElement>('.catalog-search input')
+    const platformSelect = container.querySelector<HTMLSelectElement>('.catalog-search select')
     const searchForm = container.querySelector<HTMLFormElement>('.catalog-search-form')
     expect(searchInput).not.toBeNull()
+    expect(platformSelect).not.toBeNull()
     expect(searchForm).not.toBeNull()
 
     await act(async () => {
       const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
       valueSetter?.call(searchInput, 'Hollow Knight')
       searchInput?.dispatchEvent(new Event('input', { bubbles: true }))
+      if (platformSelect) {
+        platformSelect.value = 'ps5'
+        platformSelect.dispatchEvent(new Event('change', { bubbles: true }))
+      }
       searchForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     })
 
-    expect(mocks.searchIgdbGames).toHaveBeenCalledWith('Hollow Knight', 'google-id-token')
+    expect(mocks.searchIgdbGames).toHaveBeenCalledWith('Hollow Knight', 'google-id-token', 'ps5')
     const resultButton = container.querySelector<HTMLButtonElement>('.catalog-result')
     expect(resultButton).not.toBeNull()
     await act(async () => resultButton?.click())
