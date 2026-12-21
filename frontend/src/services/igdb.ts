@@ -5,8 +5,24 @@ export interface CatalogGame {
   platforms: string[]
 }
 
-export async function searchIgdbGames(query: string, idToken: string): Promise<CatalogGame[]> {
-  const response = await fetch(`/api/games/search?q=${encodeURIComponent(query)}`, {
+export const catalogPlatforms = [
+  { id: 'ps5', label: 'PlayStation 5' },
+  { id: 'ps4', label: 'PlayStation 4' },
+  { id: 'xboxSeries', label: 'Xbox Series X|S' },
+  { id: 'xboxOne', label: 'Xbox One' },
+  { id: 'switch', label: 'Nintendo Switch' },
+  { id: 'pc', label: 'PC' },
+] as const
+
+export type CatalogPlatform = typeof catalogPlatforms[number]['id']
+
+export async function searchIgdbGames(
+  query: string,
+  idToken: string,
+  platform?: CatalogPlatform,
+): Promise<CatalogGame[]> {
+  const platformQuery = platform ? `&platform=${platform}` : ''
+  const response = await fetch(`/api/games/search?q=${encodeURIComponent(query)}${platformQuery}`, {
     headers: { Authorization: `Bearer ${idToken}` },
   })
   let payload: unknown

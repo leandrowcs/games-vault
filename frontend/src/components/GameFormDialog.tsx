@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { firebaseAuth } from '../lib/firebase'
-import { searchIgdbGames, type CatalogGame } from '../services/igdb'
+import { catalogPlatforms, searchIgdbGames, type CatalogGame, type CatalogPlatform } from '../services/igdb'
 import type { GameDraft, GameStatus } from '../types/game'
 import { gameStatuses } from '../types/game'
 
@@ -21,6 +21,7 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
   const [manualProgress, setManualProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [catalogQuery, setCatalogQuery] = useState('')
+  const [catalogPlatform, setCatalogPlatform] = useState<CatalogPlatform | 'all'>('all')
   const [catalogResults, setCatalogResults] = useState<CatalogGame[]>([])
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [catalogBusy, setCatalogBusy] = useState(false)
@@ -72,7 +73,7 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
     setCatalogSearched(false)
     try {
       const idToken = await user.getIdToken()
-      setCatalogResults(await searchIgdbGames(query, idToken))
+      setCatalogResults(await searchIgdbGames(query, idToken, catalogPlatform === 'all' ? undefined : catalogPlatform))
       setCatalogSearched(true)
     } catch (cause) {
       setCatalogError(cause instanceof Error ? cause.message : 'Não foi possível pesquisar no catálogo IGDB.')
@@ -115,11 +116,23 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
               type="search"
             />
           </label>
+          <label className="form-field">
+            Plataforma
+            <select
+              value={catalogPlatform}
+              onChange={(event) => setCatalogPlatform(event.target.value as CatalogPlatform | 'all')}
+            >
+              <option value="all">Todas</option>
+              {catalogPlatforms.map((platform) => (
+                <option key={platform.id} value={platform.id}>{platform.label}</option>
+              ))}
+            </select>
+          </label>
           <button className="button button-ghost" disabled={catalogBusy} type="submit">
             {catalogBusy ? 'Buscando…' : 'Buscar'}
           </button>
         </form>
-        <p className="catalog-search-note">Metadados e capas: IGDB. Status e progresso continuam sob seu controle.</p>
+        <p className="catalog-search-note">Até 30 resultados. Filtre pela plataforma para encontrar a versão desejada. Metadados e capas: IGDB.</p>
         {catalogError && <p className="catalog-message" role="alert">{catalogError}</p>}
         {catalogSearched && catalogResults.length === 0 && (
           <p className="catalog-message" role="status">Nenhum resultado encontrado. Você pode preencher os dados manualmente.</p>

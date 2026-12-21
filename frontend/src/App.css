@@ -203,7 +203,7 @@ h1, h2, h3, p { margin-top: 0; }
 .detail-header p:last-child { color: #d3e1f1; font-size: 15px; }
 .detail-header > .icon-button { position: relative; z-index: 1; align-self: flex-start; flex: 0 0 auto; border-color: rgba(255,255,255,.3); background: rgba(10,16,26,.68); color: #fff; }
 .catalog-search { padding: 15px 20px 0; }
-.catalog-search-form { display: flex; align-items: flex-end; gap: 10px; }
+.catalog-search-form { display: grid; grid-template-columns: minmax(0, 1fr) 145px auto; align-items: flex-end; gap: 10px; }
 .catalog-search-form .form-field { flex: 1; min-width: 0; }
 .catalog-search-form .button { flex: none; }
 .catalog-search-note, .catalog-message { margin: 8px 0 0; color: #8497ae; font-size: 13px; line-height: 1.5; }
@@ -384,6 +384,8 @@ h1, h2, h3, p { margin-top: 0; }
   .page-footer { font-size: 12px; }
   .detail-dialog { width: 95vw; height: 95vh; height: 95dvh; }
   .detail-dialog .detail-header { min-height: 185px; flex-basis: 185px; padding: 20px; }
+  .catalog-search-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalog-search-form .form-field:first-child { grid-column: 1 / -1; }
   .detail-header-copy { max-width: calc(100% - 42px); }
   .detail-header h2 { font-size: clamp(24px, 7vw, 32px); }
   .game-detail { padding-inline: 20px; }

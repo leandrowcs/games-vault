@@ -56,7 +56,7 @@ describe('IGDB serverless search', () => {
 
     await searchHandler({
       method: 'GET',
-      query: { q: 'Hollow Knight' },
+      query: { q: 'Hollow Knight', platform: 'ps5' },
       headers: { authorization: `Bearer ${createGoogleIdToken()}` },
     }, response)
 
@@ -71,7 +71,23 @@ describe('IGDB serverless search', () => {
     })
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[2][1].body).toContain('where platforms = (167); limit 30;')
     expect(JSON.stringify(response.body)).not.toContain('twitch-access-token')
+  })
+
+  it('rejects unknown platform filters before calling external services', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const response = new TestResponse()
+
+    await searchHandler({
+      method: 'GET',
+      query: { q: 'Stray', platform: 'unknown' },
+      headers: { authorization: `Bearer ${createGoogleIdToken()}` },
+    }, response)
+
+    expect(response.statusCode).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('rejects non-Google sessions before calling external services', async () => {

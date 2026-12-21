@@ -17,6 +17,15 @@ interface IgdbGame {
   platforms: string[]
 }
 
+const platformIds: Record<string, number> = {
+  pc: 6,
+  ps4: 48,
+  ps5: 167,
+  switch: 130,
+  xboxOne: 49,
+  xboxSeries: 169,
+}
+
 declare const process: {
   env: Record<string, string | undefined>
 }
@@ -45,6 +54,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     return response.status(400).json({ error: 'Informe um título com 2 a 80 caracteres.' })
   }
 
+  const requestedPlatform = request.query?.platform
+  if (requestedPlatform !== undefined && (typeof requestedPlatform !== 'string' || !Object.hasOwn(platformIds, requestedPlatform))) {
+    return response.status(400).json({ error: 'A plataforma informada não é válida.' })
+  }
+
   const apiKey = process.env.VITE_FIREBASE_API_KEY
   const projectId = process.env.VITE_FIREBASE_PROJECT_ID
   const clientId = process.env.TWITCH_CLIENT_ID
@@ -68,7 +82,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
 
     const accessToken = await getTwitchAccessToken(clientId, clientSecret)
-    const games = await searchIgdb(query.trim(), clientId, accessToken)
+    const games = await searchIgdb(query.trim(), clientId, accessToken, requestedPlatform)
     return response.status(200).json({
       games: games.map((game) => ({
         providerId: String(game.id),
@@ -167,8 +181,14 @@ async function getTwitchAccessToken(clientId: string, clientSecret: string): Pro
   return cachedTwitchToken.value
 }
 
-async function searchIgdb(query: string, clientId: string, accessToken: string): Promise<IgdbGame[]> {
+async function searchIgdb(
+  query: string,
+  clientId: string,
+  accessToken: string,
+  platform?: string,
+): Promise<IgdbGame[]> {
   const escapedQuery = query.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ')
+  const platformFilter = platform ? ` where platforms = (${platformIds[platform]});` : ''
   let result: Response
   try {
     result = await fetch('https://api.igdb.com/v4/games', {
@@ -178,7 +198,7 @@ async function searchIgdb(query: string, clientId: string, accessToken: string):
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'text/plain',
       },
-      body: `search "${escapedQuery}"; fields name,cover.image_id,platforms.name; limit 8;`,
+      body: `search "${escapedQuery}"; fields name,cover.image_id,platforms.name;${platformFilter} limit 30;`,
     })
   } catch {
     throw new ApiFailure(502, 'Não foi possível consultar o catálogo IGDB.')
@@ -190,7 +210,7 @@ async function searchIgdb(query: string, clientId: string, accessToken: string):
   const payload: unknown = await result.json()
   if (!Array.isArray(payload)) throw new ApiFailure(502, 'O catálogo IGDB retornou dados inválidos.')
 
-  return payload.slice(0, 8).map((value) => {
+  return payload.slice(0, 30).map((value) => {
     if (
       !isRecord(value)
       || typeof value.id !== 'number'
