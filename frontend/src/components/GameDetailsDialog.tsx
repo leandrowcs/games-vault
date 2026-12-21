@@ -6,7 +6,7 @@ import { gameStatuses, guideSources, missionCategories, missionStatuses } from '
 import { parseMissionImport } from '../utils/missionImport'
 import { readMissionImportFile } from '../utils/missionImportFile'
 import { getMissionChapters } from '../utils/missionChapters'
-import { getCategoryProgress, getProgress } from '../utils/progress'
+import { getCategoryProgress, getMainMissions, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
 import { MissionCategoryIcon } from './MissionCategoryIcon'
 import { MissionImportConfirmation } from './MissionImportConfirmation'
@@ -57,7 +57,6 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
   const [editingMission, setEditingMission] = useState<string | null>(null)
   const [guidePreview, setGuidePreview] = useState<GuidePreview | null>(null)
   const [saving, setSaving] = useState(false)
-  const [showGta6Map, setShowGta6Map] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -73,10 +72,10 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     if (importSuccess) importFeedbackRef.current?.focus()
   }, [importSuccess])
 
-  const progress = getProgress(game.missions, manualProgress)
+  const mainMissions = getMainMissions(game.missions)
+  const progress = getProgress(mainMissions, manualProgress)
   const categoryProgress = getCategoryProgress(game.missions)
   const missionChapters = getMissionChapters(game.missions)
-  const completedCount = game.missions.filter((mission) => mission.status === 'completed').length
   const guideSearches = createGuideSearches(game)
 
   async function saveGameDetails() {
@@ -295,13 +294,6 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
       </div>
 
       <div className="game-detail">
-        <div className="detail-progress">
-          <div className="progress-track" role="progressbar" aria-label={`Progresso de ${game.title}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-            <span style={{ width: `${progress}%` }} />
-          </div>
-          <strong>{progress}%</strong>
-        </div>
-
         <div className="detail-toolbar">
           <label className="form-field">
             Estado
@@ -309,10 +301,6 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
               {gameStatuses.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
           </label>
-          <div className="form-field">
-            Missões
-            <span className="mission-caption">{completedCount} de {game.missions.length} concluídas</span>
-          </div>
         </div>
 
         <section className="guide-section" aria-labelledby="guides-heading">
@@ -391,47 +379,23 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
         </section>
 
         {isGta6Title(game.title) && (
-          <section className="gta6-map-section" aria-labelledby="gta6-map-heading">
-            <div className="mission-heading">
-              <h3 id="gta6-map-heading">Mapa interativo</h3>
-              <span>Mapa externo da GTABase</span>
-            </div>
-            <p className="gta6-map-note">
-              O mapa é carregado diretamente da GTABase. Se não aparecer, o site pode não permitir incorporação.
-            </p>
-            <div className="gta6-map-actions">
-              <button
-                className="button button-secondary"
-                type="button"
-                aria-expanded={showGta6Map}
-                aria-controls="gta6-map-frame"
-                onClick={() => setShowGta6Map((shown) => !shown)}
-              >
-                {showGta6Map ? 'Fechar mapa' : 'Carregar mapa aqui'}
-              </button>
-              <a
-                className="guide-search-link"
-                href="https://www.gtabase.com/pt/gta-6/mapa/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Abrir em nova aba <ExternalLink size={12} />
-              </a>
-            </div>
-            {showGta6Map && (
-              <div className="gta6-map-frame" id="gta6-map-frame">
-                <iframe
-                  src="https://www.gtabase.com/pt/gta-6/mapa/"
-                  title="Mapa interativo de GTA 6 no site da GTABase"
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
-            )}
+          <section className="gta6-map-section" aria-label="Mapa interativo da GTABase">
+            <a
+              className="button button-secondary"
+              href="https://www.gtabase.com/pt/gta-6/mapa/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir Mapa Interativo (GTABase)
+            </a>
           </section>
         )}
 
-        {game.missions.length === 0 && (
+        <div className="mission-heading">
+          <h3>Missões</h3>
+          <span>{game.missions.length === 0 ? 'Adicione missões para calcular o progresso' : `${game.missions.length} no total`}</span>
+        </div>
+        {mainMissions.length === 0 && (
           <div className="manual-progress">
             <label className="form-field" htmlFor="manual-progress">
               Progresso manual <output htmlFor="manual-progress">{manualProgress}%</output>
@@ -440,9 +404,12 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
           </div>
         )}
 
-        <div className="mission-heading">
-          <h3>Missões</h3>
-          <span>{game.missions.length === 0 ? 'Adicione missões para calcular o progresso' : `${game.missions.length} no total`}</span>
+        <div className="detail-progress">
+          <span>Progresso geral</span>
+          <div className="progress-track" role="progressbar" aria-label={`Progresso geral de ${game.title} (missões principais)`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${progress}%` }} />
+          </div>
+          <strong>{progress}%</strong>
         </div>
         {categoryProgress.length > 0 && (
           <div className="mission-category-progress" aria-label="Progresso por categoria">

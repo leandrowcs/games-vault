@@ -7,7 +7,7 @@ import { useLibrary } from './hooks/useLibrary'
 import { createGame, updateGame } from './services/gameRepository'
 import type { Game, GameDraft, GameStatus } from './types/game'
 import { gameStatuses } from './types/game'
-import { getProgress } from './utils/progress'
+import { getMainMissions, getProgress } from './utils/progress'
 import { createLibraryBackup } from './utils/libraryBackup'
 import { GameDetailsDialog } from './components/GameDetailsDialog'
 import { GameFormDialog } from './components/GameFormDialog'
@@ -50,7 +50,7 @@ function App() {
       ? 0
       : Math.round(
           library.games.reduce(
-            (total, game) => total + getProgress(game.missions, game.manualProgress),
+            (total, game) => total + getProgress(getMainMissions(game.missions), game.manualProgress),
             0,
           ) / library.games.length,
         )
@@ -312,7 +312,8 @@ function StatCard({ label, value, detail, icon, accent = false }: {
 }
 
 function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: () => void }) {
-  const progress = getProgress(game.missions, game.manualProgress)
+  const mainMissions = getMainMissions(game.missions)
+  const progress = getProgress(mainMissions, game.manualProgress)
   return (
     <article className="game-card">
       <GameArtwork game={game} index={index} onOpen={onOpen} />
@@ -326,7 +327,7 @@ function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: 
           <span style={{ width: `${progress}%` }} />
         </div>
         <div className="game-card-meta">
-          <span>{game.missions.length ? `${game.missions.filter((mission) => mission.status === 'completed').length}/${game.missions.length} missões` : 'Progresso manual'}</span>
+          <span>{mainMissions.length ? `${mainMissions.filter((mission) => mission.status === 'completed').length}/${mainMissions.length} missões principais` : 'Progresso manual'}</span>
           <button className="card-open" onClick={onOpen} type="button">Detalhes <span aria-hidden="true">→</span></button>
         </div>
       </div>

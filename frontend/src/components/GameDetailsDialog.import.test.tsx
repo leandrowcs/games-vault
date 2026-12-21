@@ -96,14 +96,28 @@ describe('mission import confirmation', () => {
     expect(element<HTMLParagraphElement>('.mission-import [role="status"]').textContent).toContain('1 missões importadas')
   })
 
-  it('loads the GTABase map on demand for GTA 6 titles', async () => {
+  it('opens the GTABase map in a new tab for GTA 6 titles', async () => {
     await renderGame({ ...game, title: 'Grand Theft Auto VI' })
-    expect(container.querySelector('.gta6-map-frame iframe')).toBeNull()
-    const loadMapButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Carregar mapa aqui')
-    expect(loadMapButton).toBeTruthy()
-    await act(async () => loadMapButton?.click())
-    expect(element<HTMLIFrameElement>('.gta6-map-frame iframe').getAttribute('src')).toBe('https://www.gtabase.com/pt/gta-6/mapa/')
-    expect(container.querySelector('a[href="https://www.gtabase.com/pt/gta-6/mapa/"][target="_blank"]')).toBeTruthy()
+    const mapLink = element<HTMLAnchorElement>('.gta6-map-section a')
+    expect(mapLink.textContent).toBe('Abrir Mapa Interativo (GTABase)')
+    expect(mapLink.getAttribute('href')).toBe('https://www.gtabase.com/pt/gta-6/mapa/')
+    expect(mapLink.getAttribute('target')).toBe('_blank')
+    expect(container.querySelector('iframe')).toBeNull()
+  })
+
+  it('shows overall progress based only on main missions in the missions section', async () => {
+    await renderGame({
+      ...game,
+      missions: [
+        { id: 'main-done', title: 'Main', chapter: null, category: 'main', status: 'completed', sortOrder: 0, referenceUrl: null, createdAt: '', updatedAt: '' },
+        { id: 'main-pending', title: 'Main pending', chapter: null, category: 'main', status: 'pending', sortOrder: 1, referenceUrl: null, createdAt: '', updatedAt: '' },
+        { id: 'side-done', title: 'Side', chapter: null, category: 'side', status: 'completed', sortOrder: 2, referenceUrl: null, createdAt: '', updatedAt: '' },
+      ],
+    })
+    const overallProgress = element<HTMLDivElement>('.detail-progress')
+    expect(overallProgress.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('50')
+    expect(overallProgress.textContent).toContain('50%')
+    expect(overallProgress.previousElementSibling?.textContent).toContain('Missões')
   })
 
   it('does not show the GTABase map for other games', () => {
