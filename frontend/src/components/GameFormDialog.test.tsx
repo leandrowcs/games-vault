@@ -97,9 +97,15 @@ describe('GameFormDialog', () => {
     await act(async () => resultButton?.click())
 
     const titleInput = container.querySelector<HTMLInputElement>('.dialog-form .form-field input')
-    const platformInput = container.querySelectorAll<HTMLInputElement>('.dialog-form .form-field input')[1]
     expect(titleInput?.value).toBe('Hollow Knight')
-    expect(platformInput?.value).toBe('PC, Nintendo Switch')
+    const platformCheckboxes = container.querySelectorAll<HTMLInputElement>('.platform-checkbox input')
+    expect(platformCheckboxes).toHaveLength(2)
+    expect([...platformCheckboxes].every((checkbox) => checkbox.checked)).toBe(true)
+
+    await act(async () => platformCheckboxes[0].click())
+    expect(platformCheckboxes[0].checked).toBe(false)
+    expect(platformCheckboxes[1].checked).toBe(true)
+    expect(platformCheckboxes[1].disabled).toBe(true)
 
     const saveForm = container.querySelector<HTMLFormElement>('.dialog-form')
     await act(async () => saveForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
@@ -107,7 +113,60 @@ describe('GameFormDialog', () => {
       title: 'Hollow Knight',
       providerId: '123',
       coverUrl: 'https://images.igdb.com/cover.jpg',
-      platforms: ['PC', 'Nintendo Switch'],
+      platforms: ['Nintendo Switch'],
+    }))
+  })
+
+  it('preselects the discovered platform when adding a discovery card', async () => {
+    await act(async () => {
+      root.render(
+        <GameFormDialog
+          busy={false}
+          initialGame={{
+            providerId: '456',
+            title: 'Featured game',
+            coverUrl: null,
+            platforms: ['PlayStation 5'],
+          }}
+          onClose={onClose}
+          onSave={vi.fn().mockResolvedValue(undefined)}
+        />,
+      )
+    })
+
+    const checkbox = container.querySelector<HTMLInputElement>('.platform-checkbox input')
+    expect(checkbox?.checked).toBe(true)
+    expect(checkbox?.disabled).toBe(true)
+  })
+
+  it('requires a platform for manual games and keeps one selection checked', async () => {
+    const onSaveGame = vi.fn().mockResolvedValue(undefined)
+    await act(async () => {
+      root.render(<GameFormDialog busy={false} onClose={onClose} onSave={onSaveGame} />)
+    })
+
+    const titleInput = container.querySelector<HTMLInputElement>('.dialog-form .form-field input')
+    const saveForm = container.querySelector<HTMLFormElement>('.dialog-form')
+    await act(async () => {
+      const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      valueSetter?.call(titleInput, 'Manual game')
+      titleInput?.dispatchEvent(new Event('input', { bubbles: true }))
+      saveForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('Selecione pelo menos uma plataforma.')
+    expect(onSaveGame).not.toHaveBeenCalled()
+
+    const checkbox = container.querySelector<HTMLInputElement>('.platform-checkbox input')
+    expect(checkbox?.checked).toBe(false)
+    await act(async () => checkbox?.click())
+    expect(checkbox?.checked).toBe(true)
+    expect(checkbox?.disabled).toBe(true)
+
+    await act(async () => saveForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    expect(onSaveGame).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Manual game',
+      platforms: ['PC'],
     }))
   })
 })

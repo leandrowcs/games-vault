@@ -5,18 +5,32 @@ import { searchIgdbGames, type CatalogGame } from '../services/igdb'
 import type { GameDraft, GameStatus } from '../types/game'
 import { gameStatuses } from '../types/game'
 
+const manualPlatformOptions = [
+  'PC',
+  'PlayStation 5',
+  'PlayStation 4',
+  'Nintendo Switch 2',
+  'Nintendo Switch',
+  'Xbox Series X|S',
+  'Xbox One',
+]
+
 interface GameFormDialogProps {
   busy: boolean
+  initialGame?: CatalogGame | null
   onClose: () => void
   onSave: (draft: GameDraft) => Promise<void>
 }
 
-export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
+export function GameFormDialog({ busy, initialGame = null, onClose, onSave }: GameFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [title, setTitle] = useState('')
-  const [platforms, setPlatforms] = useState('')
-  const [providerId, setProviderId] = useState<string | null>(null)
-  const [coverUrl, setCoverUrl] = useState<string | null>(null)
+  const [title, setTitle] = useState(initialGame?.title ?? '')
+  const [platformOptions, setPlatformOptions] = useState<string[]>(
+    initialGame?.platforms.length ? initialGame.platforms : manualPlatformOptions,
+  )
+  const [platforms, setPlatforms] = useState<string[]>(initialGame?.platforms ?? [])
+  const [providerId, setProviderId] = useState<string | null>(initialGame?.providerId ?? null)
+  const [coverUrl, setCoverUrl] = useState<string | null>(initialGame?.coverUrl ?? null)
   const [status, setStatus] = useState<GameStatus>('playing')
   const [manualProgress, setManualProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -33,9 +47,8 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const platformList = platforms.split(',').map((platform) => platform.trim()).filter(Boolean)
-    if (platformList.length > 10) {
-      setError('Informe no máximo 10 plataformas.')
+    if (platforms.length === 0) {
+      setError('Selecione pelo menos uma plataforma.')
       return
     }
     setError(null)
@@ -43,7 +56,7 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
       title: title.trim(),
       providerId,
       coverUrl,
-      platforms: platformList,
+      platforms,
       status,
       startedAt: status === 'playing' ? new Date().toISOString().slice(0, 10) : null,
       completedAt: status === 'completed' ? new Date().toISOString().slice(0, 10) : null,
@@ -83,7 +96,8 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
 
   function selectCatalogGame(game: CatalogGame) {
     setTitle(game.title)
-    setPlatforms(game.platforms.join(', '))
+    setPlatformOptions(game.platforms.length > 0 ? game.platforms : manualPlatformOptions)
+    setPlatforms(game.platforms)
     setProviderId(game.providerId)
     setCoverUrl(game.coverUrl)
     setCatalogQuery(game.title)
@@ -155,11 +169,31 @@ export function GameFormDialog({ busy, onClose, onSave }: GameFormDialogProps) {
             required
           />
         </label>
-        <label className="form-field">
-          Plataforma
-          <input maxLength={120} value={platforms} onChange={(event) => setPlatforms(event.target.value)} placeholder="Ex.: PC, Nintendo Switch" />
-          <span className="form-help">Separe várias plataformas por vírgula.</span>
-        </label>
+        <fieldset className="platform-picker">
+          <legend>Plataformas</legend>
+          <div className="platform-checkboxes">
+            {platformOptions.map((platform) => {
+              const checked = platforms.includes(platform)
+              return (
+                <label className="platform-checkbox" key={platform}>
+                  <input
+                    checked={checked}
+                    disabled={checked && platforms.length === 1}
+                    onChange={(event) => {
+                      setPlatforms((current) => event.target.checked
+                        ? [...current, platform]
+                        : current.filter((selected) => selected !== platform))
+                      setError(null)
+                    }}
+                    type="checkbox"
+                  />
+                  <span>{platform}</span>
+                </label>
+              )
+            })}
+          </div>
+          <span className="form-help">Selecione pelo menos uma plataforma.</span>
+        </fieldset>
         <label className="form-field">
           Estado
           <select value={status} onChange={(event) => setStatus(event.target.value as GameStatus)}>

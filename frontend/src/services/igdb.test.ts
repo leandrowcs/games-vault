@@ -1,9 +1,48 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { searchIgdbGames } from './igdb'
+import { discoverIgdbGames, searchIgdbGames } from './igdb'
 
 describe('searchIgdbGames', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  describe('discoverIgdbGames', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('requests a discovery mode and parses supported-platform results', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
+        games: [{
+          providerId: '167',
+          title: 'Example',
+          coverUrl: 'https://images.igdb.com/example.jpg',
+          platforms: ['PlayStation 5', 'Nintendo Switch 2'],
+          rating: 88,
+          releaseDate: '2026-06-12',
+        }],
+      }), { status: 200 })))
+
+      await expect(discoverIgdbGames('rated', 'id-token')).resolves.toEqual([{
+        providerId: '167',
+        title: 'Example',
+        coverUrl: 'https://images.igdb.com/example.jpg',
+        platforms: ['PlayStation 5', 'Nintendo Switch 2'],
+        rating: 88,
+        releaseDate: '2026-06-12',
+      }])
+    })
+
+    it('surfaces discovery errors', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+        JSON.stringify({ error: 'O catálogo IGDB está indisponível.' }),
+        { status: 503 },
+      )))
+
+      await expect(discoverIgdbGames('trending', 'id-token')).rejects.toThrow(
+        'O catálogo IGDB está indisponível.',
+      )
+    })
   })
 
   it('sends the Google ID token and parses catalog results', async () => {
