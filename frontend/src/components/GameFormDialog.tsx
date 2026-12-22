@@ -15,6 +15,20 @@ const manualPlatformOptions = [
   'Xbox One',
 ]
 
+const searchPlatformOptions = [
+  'PC (Microsoft Windows)',
+  'Mac',
+  'Linux',
+  'PlayStation 5',
+  'PlayStation 4',
+  'PlayStation 3',
+  'Nintendo Switch 2',
+  'Nintendo Switch',
+  'Xbox Series X|S',
+  'Xbox One',
+  'Xbox 360',
+]
+
 interface GameFormDialogProps {
   busy: boolean
   initialGame?: CatalogGame | null
@@ -35,6 +49,7 @@ export function GameFormDialog({ busy, initialGame = null, onClose, onSave }: Ga
   const [manualProgress, setManualProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [catalogQuery, setCatalogQuery] = useState('')
+  const [catalogPlatform, setCatalogPlatform] = useState('')
   const [catalogResults, setCatalogResults] = useState<CatalogGame[]>([])
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [catalogBusy, setCatalogBusy] = useState(false)
@@ -85,7 +100,10 @@ export function GameFormDialog({ busy, initialGame = null, onClose, onSave }: Ga
     setCatalogSearched(false)
     try {
       const idToken = await user.getIdToken()
-      setCatalogResults(await searchIgdbGames(query, idToken))
+      const results = catalogPlatform
+        ? await searchIgdbGames(query, idToken, catalogPlatform)
+        : await searchIgdbGames(query, idToken)
+      setCatalogResults(results)
       setCatalogSearched(true)
     } catch (cause) {
       setCatalogError(cause instanceof Error ? cause.message : 'Não foi possível pesquisar no catálogo IGDB.')
@@ -129,17 +147,26 @@ export function GameFormDialog({ busy, initialGame = null, onClose, onSave }: Ga
               type="search"
             />
           </label>
+          <label className="form-field catalog-platform-field">
+            Plataforma
+            <select value={catalogPlatform} onChange={(event) => setCatalogPlatform(event.target.value)}>
+              <option value="">Todas</option>
+              {searchPlatformOptions.map((platform) => (
+                <option key={platform} value={platform}>{platform}</option>
+              ))}
+            </select>
+          </label>
           <button className="button button-ghost" disabled={catalogBusy} type="submit">
             {catalogBusy ? 'Buscando…' : 'Buscar'}
           </button>
         </form>
-        <p className="catalog-search-note">Metadados e capas: IGDB. Status e progresso continuam sob seu controle.</p>
+        <p className="catalog-search-note">A busca não exige título exato; exibe até 15 resultados. Metadados e capas: IGDB.</p>
         {catalogError && <p className="catalog-message" role="alert">{catalogError}</p>}
         {catalogSearched && catalogResults.length === 0 && (
           <p className="catalog-message" role="status">Nenhum resultado encontrado. Você pode preencher os dados manualmente.</p>
         )}
         {catalogResults.length > 0 && (
-          <ul className="catalog-results" aria-label="Resultados da busca">
+          <ul className="catalog-results" aria-label={`Resultados da busca (${catalogResults.length})`}>
             {catalogResults.map((game) => (
               <li key={game.providerId}>
                 <button className="catalog-result" onClick={() => selectCatalogGame(game)} type="button">
