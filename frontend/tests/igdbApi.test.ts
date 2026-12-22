@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import searchHandler from '../../api/games/search'
+import discoverHandler from '../../api/games/discover'
 
 class TestResponse {
   headers = new Map<string, string>()
@@ -72,6 +73,55 @@ describe('IGDB serverless search', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(JSON.stringify(response.body)).not.toContain('twitch-access-token')
+  })
+
+  it('filters discoveries to PlayStation 5 and Nintendo Switch 2', async () => {
+    vi.stubEnv('VITE_FIREBASE_API_KEY', 'firebase-public-key')
+    vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'games-vault-test')
+    vi.stubEnv('TWITCH_CLIENT_ID', 'twitch-client-id')
+    vi.stubEnv('TWITCH_CLIENT_SECRET', 'twitch-client-secret')
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ users: [{ localId: 'user-123' }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'twitch-access-token', expires_in: 3600 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([
+        {
+          id: 501,
+          name: 'Supported title',
+          cover: { image_id: 'co1234' },
+          platforms: [{ name: 'PlayStation 5' }, { name: 'Nintendo Switch 2' }],
+          rating: 91.4,
+          rating_count: 200,
+          first_release_date: 1790000000,
+        },
+        {
+          id: 502,
+          name: 'PC only',
+          cover: null,
+          platforms: [{ name: 'PC (Microsoft Windows)' }],
+          rating: 95,
+        },
+      ]), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const response = new TestResponse()
+
+    await discoverHandler({
+      method: 'GET',
+      query: { mode: 'rated' },
+      headers: { authorization: `Bearer ${createGoogleIdToken()}` },
+    }, response)
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      games: [{
+        providerId: '501',
+        title: 'Supported title',
+        coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1234.jpg',
+        platforms: ['PlayStation 5', 'Nintendo Switch 2'],
+        rating: 91,
+        releaseDate: '2026-09-21',
+      }],
+    })
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('rejects non-Google sessions before calling external services', async () => {

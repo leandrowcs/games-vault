@@ -5,6 +5,17 @@ export interface CatalogGame {
   platforms: string[]
 }
 
+export interface DiscoverGame {
+  providerId: string
+  title: string
+  coverUrl: string | null
+  platforms: string[]
+  rating: number | null
+  releaseDate: string | null
+}
+
+export type DiscoverMode = 'trending' | 'rated' | 'releases'
+
 export async function searchIgdbGames(query: string, idToken: string): Promise<CatalogGame[]> {
   const response = await fetch(`/api/games/search?q=${encodeURIComponent(query)}`, {
     headers: { Authorization: `Bearer ${idToken}` },
@@ -24,6 +35,49 @@ export async function searchIgdbGames(query: string, idToken: string): Promise<C
   }
 
   return payload.games.map(parseCatalogGame)
+}
+
+export async function discoverIgdbGames(mode: DiscoverMode, idToken: string): Promise<DiscoverGame[]> {
+  const response = await fetch(`/api/games/discover?mode=${encodeURIComponent(mode)}`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  })
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new Error('A função IGDB não retornou uma resposta válida.')
+  }
+
+  if (!response.ok) {
+    throw new Error(readErrorMessage(payload))
+  }
+  if (!isRecord(payload) || !Array.isArray(payload.games)) {
+    throw new Error('O serviço de descoberta retornou uma resposta inválida.')
+  }
+
+  return payload.games.map((value) => {
+    if (
+      !isRecord(value)
+      || typeof value.providerId !== 'string'
+      || typeof value.title !== 'string'
+      || (value.coverUrl !== null && typeof value.coverUrl !== 'string')
+      || !Array.isArray(value.platforms)
+      || !value.platforms.every((platform) => typeof platform === 'string')
+      || (value.rating !== null && typeof value.rating !== 'number')
+      || (value.releaseDate !== null && typeof value.releaseDate !== 'string')
+    ) {
+      throw new Error('O serviço de descoberta retornou um jogo em formato inválido.')
+    }
+
+    return {
+      providerId: value.providerId,
+      title: value.title,
+      coverUrl: value.coverUrl,
+      platforms: value.platforms,
+      rating: value.rating,
+      releaseDate: value.releaseDate,
+    }
+  })
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

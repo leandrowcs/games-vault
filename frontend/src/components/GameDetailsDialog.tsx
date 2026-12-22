@@ -8,6 +8,8 @@ import { readMissionImportFile } from '../utils/missionImportFile'
 import { getMissionChapters } from '../utils/missionChapters'
 import { getCategoryProgress, getProgress } from '../utils/progress'
 import { MissionChapterList } from './MissionChapterList'
+import { PlatformTags } from './PlatformTags'
+import { getPlatformBrand } from '../utils/platformBrand'
 import { MissionCategoryIcon } from './MissionCategoryIcon'
 import { MissionImportConfirmation } from './MissionImportConfirmation'
 
@@ -279,15 +281,18 @@ export function GameDetailsDialog({ game, uid, onClose, onUpdate, onError }: Gam
     }
   }
 
+  const primaryBrand = game.platforms.map(getPlatformBrand).find(Boolean)
+
   return (
     <>
-    <dialog className="app-dialog detail-dialog" ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="game-detail-heading">
+    <dialog className={`app-dialog detail-dialog${primaryBrand ? ` game-card-${primaryBrand}` : ''}`} ref={dialogRef} onCancel={onClose} onClose={onClose} aria-labelledby="game-detail-heading">
       <div className="dialog-header detail-header">
         {game.coverUrl && <img className="detail-header-cover" src={game.coverUrl} alt="" />}
         <div className="detail-header-copy">
           <p className="eyebrow">DETALHES DO JOGO</p>
           <h2 id="game-detail-heading">{game.title}</h2>
-          <p>{game.platforms.join(' · ') || 'Plataforma não informada'}</p>
+          <PlatformTags platforms={game.platforms} className="detail-platform-tags" />
+          {game.platforms.length === 0 && <p>Plataforma não informada</p>}
         </div>
         <button className="icon-button" onClick={onClose} type="button" aria-label="Fechar"><X size={16} /></button>
       </div>

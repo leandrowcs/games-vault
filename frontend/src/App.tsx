@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Download, Gamepad2, LibraryBig, LogOut, Plus, Search, ShieldCheck } from 'lucide-react'
 import { signOut } from 'firebase/auth'
 import { firebaseAuth, isFirebaseConfigured } from './lib/firebase'
@@ -10,11 +10,14 @@ import { gameStatuses } from './types/game'
 import { getMainMissions, getProgress } from './utils/progress'
 import { groupGamesByStatus } from './utils/libraryGrouping'
 import { createLibraryBackup } from './utils/libraryBackup'
+import { getPlatformBrand } from './utils/platformBrand'
 import { GameDetailsDialog } from './components/GameDetailsDialog'
 import { GameFormDialog } from './components/GameFormDialog'
 import { GameArtwork } from './components/GameArtwork'
+import { PlatformTags } from './components/PlatformTags'
 import { SignInScreen } from './components/SignInScreen'
 import { WelcomeDecoration } from './components/WelcomeDecoration'
+import { discoverIgdbGames, type DiscoverGame, type DiscoverMode } from './services/igdb'
 import './App.css'
 
 type View = 'overview' | 'library'
@@ -29,7 +32,59 @@ function App() {
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [discoveryMode, setDiscoveryMode] = useState<DiscoverMode>('trending')
+  const [discoveryGames, setDiscoveryGames] = useState<Record<DiscoverMode, DiscoverGame[]>>({
+    trending: [],
+    rated: [],
+    releases: [],
+  })
+  const [discoveryLoaded, setDiscoveryLoaded] = useState<Record<DiscoverMode, boolean>>({
+    trending: false,
+    rated: false,
+    releases: false,
+  })
+  const [discoveryAttempt, setDiscoveryAttempt] = useState(0)
+  const [discoveryLoading, setDiscoveryLoading] = useState(false)
+  const [discoveryError, setDiscoveryError] = useState<string | null>(null)
+  const [initialCatalogGame, setInitialCatalogGame] = useState<DiscoverGame | null>(null)
   const library = useLibrary(user?.uid ?? null)
+
+  useEffect(() => {
+    if (!user || view !== 'overview') return
+    if (discoveryLoaded[discoveryMode]) {
+      return
+    }
+
+    let cancelled = false
+    async function loadDiscoveries() {
+      setDiscoveryLoading(true)
+      setDiscoveryError(null)
+      try {
+        const idToken = await firebaseAuth!.currentUser!.getIdToken()
+        const games = await discoverIgdbGames(discoveryMode, idToken)
+        if (!cancelled) {
+          setDiscoveryGames((current) => ({ ...current, [discoveryMode]: games }))
+          setDiscoveryLoaded((current) => ({ ...current, [discoveryMode]: true }))
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setDiscoveryError(error instanceof Error ? error.message : 'Não foi possível carregar os destaques.')
+        }
+      } finally {
+        if (!cancelled) setDiscoveryLoading(false)
+      }
+    }
+    void loadDiscoveries()
+    return () => {
+      cancelled = true
+    }
+  }, [discoveryAttempt, discoveryLoaded, discoveryMode, user, view])
+
+  function selectDiscoveryMode(mode: DiscoverMode) {
+    setDiscoveryMode(mode)
+    setDiscoveryLoading(!discoveryLoaded[mode])
+    setDiscoveryError(null)
+  }
 
   const filteredGames = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase()
@@ -65,6 +120,7 @@ function App() {
     try {
       const gameId = await createGame(user.uid, draft)
       setShowAddGame(false)
+      setInitialCatalogGame(null)
       setSelectedGameId(gameId)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Não foi possível salvar o jogo.')
@@ -234,6 +290,75 @@ function App() {
             </section>
           )}
 
+          {view === 'overview' && (
+            <section className="section-block discovery-section" aria-labelledby="discovery-heading">
+              <div className="section-heading discovery-heading">
+                <div>
+                  <p className="eyebrow">PS5 + NINTENDO SWITCH 2</p>
+                  <h2 id="discovery-heading">Lançamentos e jogos em destaque</h2>
+                </div>
+                <div className="discovery-tabs" aria-label="Categoria de destaque">
+                  <button
+                    className={discoveryMode === 'trending' ? 'filter-chip selected' : 'filter-chip'}
+                    onClick={() => selectDiscoveryMode('trending')}
+                    type="button"
+                  >
+                    Em alta
+                  </button>
+                  <button
+                    className={discoveryMode === 'rated' ? 'filter-chip selected' : 'filter-chip'}
+                    onClick={() => selectDiscoveryMode('rated')}
+                    type="button"
+                  >
+                    Bem avaliados
+                  </button>
+                  <button
+                    className={discoveryMode === 'releases' ? 'filter-chip selected' : 'filter-chip'}
+                    onClick={() => selectDiscoveryMode('releases')}
+                    type="button"
+                  >
+                    Lançamentos
+                  </button>
+                </div>
+              </div>
+
+              {discoveryLoading ? (
+                <LoadingScreen label="Buscando destaques…" compact />
+              ) : discoveryError ? (
+                <div className="discovery-message" role="alert">
+                  <span>{discoveryError}</span>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setDiscoveryError(null)
+                      setDiscoveryAttempt((current) => current + 1)
+                    }}
+                    type="button"
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+              ) : discoveryGames[discoveryMode].length > 0 ? (
+                <div className="discovery-grid">
+                  {discoveryGames[discoveryMode].map((game) => (
+                    <DiscoveryCard
+                      key={game.providerId}
+                      game={game}
+                      onAdd={() => {
+                        setInitialCatalogGame(game)
+                        setShowAddGame(true)
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="discovery-message" role="status">
+                  Nenhum destaque disponível para estas plataformas no momento.
+                </div>
+              )}
+            </section>
+          )}
+
           {view === 'library' && (
             <section className="section-block library-section" aria-labelledby="library-heading">
               <div className="section-heading library-heading">
@@ -302,7 +427,11 @@ function App() {
       {showAddGame && (
         <GameFormDialog
           busy={saving}
-          onClose={() => setShowAddGame(false)}
+          initialGame={initialCatalogGame}
+          onClose={() => {
+            setShowAddGame(false)
+            setInitialCatalogGame(null)
+          }}
           onSave={handleAddGame}
         />
       )}
@@ -338,13 +467,14 @@ function StatCard({ label, value, detail, icon, accent = false }: {
 function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: () => void }) {
   const mainMissions = getMainMissions(game.missions)
   const progress = getProgress(mainMissions, game.manualProgress)
+  const primaryBrand = game.platforms.map(getPlatformBrand).find(Boolean)
   return (
-    <article className="game-card">
+    <article className={`game-card${primaryBrand ? ` game-card-${primaryBrand}` : ''}`}>
       <GameArtwork game={game} index={index} onOpen={onOpen} />
       <div className="game-card-body">
         <div className="game-title-row">
           <button className="game-title" onClick={onOpen} type="button">{game.title}</button>
-          {game.platforms[0] && <span className="platform-tag">{game.platforms[0]}</span>}
+          <PlatformTags platforms={game.platforms} />
         </div>
         <div className="progress-label"><span>Progresso</span><strong>{progress}%</strong></div>
         <div className="progress-track" role="progressbar" aria-label={`Progresso de ${game.title}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
@@ -357,6 +487,42 @@ function GameCard({ game, index, onOpen }: { game: Game; index: number; onOpen: 
       </div>
     </article>
   )
+}
+
+function DiscoveryCard({ game, onAdd }: { game: DiscoverGame; onAdd: () => void }) {
+  const primaryBrand = game.platforms.map(getPlatformBrand).find(Boolean)
+  return (
+    <article className={`discovery-card${primaryBrand ? ` game-card-${primaryBrand}` : ''}`}>
+      <div className="discovery-cover">
+        {game.coverUrl ? (
+          <img src={game.coverUrl} alt={`Capa de ${game.title}`} loading="lazy" />
+        ) : (
+          <div className="art-placeholder">
+            <Gamepad2 size={25} />
+            <span>{game.title}</span>
+          </div>
+        )}
+        {game.rating !== null && (
+          <span className="discovery-rating" aria-label={`Avaliação ${game.rating} de 100`}>
+            <span aria-hidden="true">★</span> {game.rating}
+          </span>
+        )}
+      </div>
+      <div className="discovery-card-body">
+        <h3>{game.title}</h3>
+        <PlatformTags platforms={game.platforms} className="discovery-platform-tags" />
+        {game.releaseDate && <span className="discovery-date">Lançamento: {formatDiscoveryDate(game.releaseDate)}</span>}
+        <button className="button button-secondary discovery-add" onClick={onAdd} type="button">
+          <Plus size={15} /> Adicionar
+        </button>
+      </div>
+    </article>
+  )
+}
+
+function formatDiscoveryDate(value: string) {
+  const date = new Date(`${value}T12:00:00`)
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(date)
 }
 
 function EmptyState({ hasGames, onAdd, onLibrary }: { hasGames: boolean; onAdd: () => void; onLibrary: () => void }) {
