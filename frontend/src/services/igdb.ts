@@ -16,8 +16,10 @@ export interface DiscoverGame {
 
 export type DiscoverMode = 'trending' | 'rated' | 'releases'
 
-export async function searchIgdbGames(query: string, idToken: string): Promise<CatalogGame[]> {
-  const response = await fetch(`/api/games/search?q=${encodeURIComponent(query)}`, {
+export async function searchIgdbGames(query: string, idToken: string, platform?: string): Promise<CatalogGame[]> {
+  const searchParams = new URLSearchParams({ q: query })
+  if (platform) searchParams.set('platform', platform)
+  const response = await fetch(`/api/games/search?${searchParams.toString()}`, {
     headers: { Authorization: `Bearer ${idToken}` },
   })
   let payload: unknown

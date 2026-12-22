@@ -117,6 +117,34 @@ describe('GameFormDialog', () => {
     }))
   })
 
+  it('passes the platform filter and shows the returned result count', async () => {
+    mocks.searchIgdbGames.mockResolvedValue(Array.from({ length: 15 }, (_, index) => ({
+      providerId: String(index),
+      title: index === 0 ? 'Stray' : `Game ${index}`,
+      coverUrl: null,
+      platforms: ['PlayStation 5'],
+    })))
+    await act(async () => {
+      root.render(<GameFormDialog busy={false} onClose={onClose} onSave={vi.fn().mockResolvedValue(undefined)} />)
+    })
+
+    const queryInput = container.querySelector<HTMLInputElement>('.catalog-search input[type="search"]')
+    const platformSelect = container.querySelector<HTMLSelectElement>('.catalog-platform-field select')
+    const searchForm = container.querySelector<HTMLFormElement>('.catalog-search-form')
+    await act(async () => {
+      const inputSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      inputSetter?.call(queryInput, 'Stray')
+      queryInput?.dispatchEvent(new Event('input', { bubbles: true }))
+      const selectSetter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+      selectSetter?.call(platformSelect, 'PlayStation 5')
+      platformSelect?.dispatchEvent(new Event('change', { bubbles: true }))
+      searchForm?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(mocks.searchIgdbGames).toHaveBeenCalledWith('Stray', 'google-id-token', 'PlayStation 5')
+    expect(container.querySelector('.catalog-results')?.getAttribute('aria-label')).toBe('Resultados da busca (15)')
+  })
+
   it('preselects the discovered platform when adding a discovery card', async () => {
     await act(async () => {
       root.render(

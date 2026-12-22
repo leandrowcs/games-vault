@@ -72,7 +72,55 @@ describe('IGDB serverless search', () => {
     })
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({
+      body: expect.stringContaining('limit 15;'),
+    })
     expect(JSON.stringify(response.body)).not.toContain('twitch-access-token')
+  })
+
+  it('filters a broader IGDB search by platform before returning up to 15 games', async () => {
+    vi.stubEnv('VITE_FIREBASE_API_KEY', 'firebase-public-key')
+    vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'games-vault-test')
+    vi.stubEnv('TWITCH_CLIENT_ID', 'platform-filter-client-id')
+    vi.stubEnv('TWITCH_CLIENT_SECRET', 'twitch-client-secret')
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ users: [{ localId: 'user-123' }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'twitch-access-token', expires_in: 3600 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([
+        ...Array.from({ length: 15 }, (_, index) => ({
+          id: index + 1,
+          name: `PC result ${index + 1}`,
+          cover: null,
+          platforms: [{ name: 'PC (Microsoft Windows)' }],
+        })),
+        {
+          id: 16,
+          name: 'Stray',
+          cover: { image_id: 'straycover' },
+          platforms: [{ name: 'PlayStation 5' }, { name: 'PlayStation 4' }],
+        },
+      ]), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const response = new TestResponse()
+
+    await searchHandler({
+      method: 'GET',
+      query: { q: 'Stray', platform: 'PlayStation 5' },
+      headers: { authorization: `Bearer ${createGoogleIdToken()}` },
+    }, response)
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      games: [{
+        providerId: '16',
+        title: 'Stray',
+        coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/straycover.jpg',
+        platforms: ['PlayStation 5', 'PlayStation 4'],
+      }],
+    })
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({
+      body: expect.stringContaining('limit 100;'),
+    })
   })
 
   it('filters discoveries to PlayStation 5 and Nintendo Switch 2', async () => {

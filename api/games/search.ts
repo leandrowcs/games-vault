@@ -30,7 +30,7 @@ class ApiFailure extends Error {
   }
 }
 
-let cachedTwitchToken: { value: string; expiresAt: number } | null = null
+let cachedTwitchToken: { clientId: string; value: string; expiresAt: number } | null = null
 
 export default async function handler(request: ApiRequest, response: ApiResponse) {
   response.setHeader('Cache-Control', 'no-store')
@@ -43,6 +43,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const query = request.query?.q
   if (typeof query !== 'string' || query.trim().length < 2 || query.length > 80) {
     return response.status(400).json({ error: 'Informe um título com 2 a 80 caracteres.' })
+  }
+  const platform = request.query?.platform
+  if (platform !== undefined && (typeof platform !== 'string' || platform.trim().length === 0 || platform.length > 80)) {
+    return response.status(400).json({ error: 'Informe uma plataforma válida para filtrar a busca.' })
   }
 
   const apiKey = process.env.VITE_FIREBASE_API_KEY
@@ -68,9 +72,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }
 
     const accessToken = await getTwitchAccessToken(clientId, clientSecret)
-    const games = await searchIgdb(query.trim(), clientId, accessToken)
+    const games = await searchIgdb(query.trim(), clientId, accessToken, platform?.trim() ?? null)
     return response.status(200).json({
-      games: games.map((game) => ({
+      games: games.slice(0, 15).map((game) => ({
         providerId: String(game.id),
         title: game.name,
         coverUrl: game.cover
@@ -135,7 +139,7 @@ async function verifyFirebaseIdToken(idToken: string, apiKey: string, userId: st
 }
 
 async function getTwitchAccessToken(clientId: string, clientSecret: string): Promise<string> {
-  if (cachedTwitchToken && cachedTwitchToken.expiresAt > Date.now() + 60_000) {
+  if (cachedTwitchToken?.clientId === clientId && cachedTwitchToken.expiresAt > Date.now() + 60_000) {
     return cachedTwitchToken.value
   }
 
@@ -161,14 +165,21 @@ async function getTwitchAccessToken(clientId: string, clientSecret: string): Pro
   }
 
   cachedTwitchToken = {
+    clientId,
     value: payload.access_token,
     expiresAt: Date.now() + payload.expires_in * 1000,
   }
   return cachedTwitchToken.value
 }
 
-async function searchIgdb(query: string, clientId: string, accessToken: string): Promise<IgdbGame[]> {
+async function searchIgdb(
+  query: string,
+  clientId: string,
+  accessToken: string,
+  platform: string | null,
+): Promise<IgdbGame[]> {
   const escapedQuery = query.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ')
+  const candidateLimit = platform ? 100 : 15
   let result: Response
   try {
     result = await fetch('https://api.igdb.com/v4/games', {
@@ -178,7 +189,7 @@ async function searchIgdb(query: string, clientId: string, accessToken: string):
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'text/plain',
       },
-      body: `search "${escapedQuery}"; fields name,cover.image_id,platforms.name; limit 8;`,
+      body: `search "${escapedQuery}"; fields name,cover.image_id,platforms.name; limit ${candidateLimit};`,
     })
   } catch {
     throw new ApiFailure(502, 'Não foi possível consultar o catálogo IGDB.')
@@ -190,7 +201,7 @@ async function searchIgdb(query: string, clientId: string, accessToken: string):
   const payload: unknown = await result.json()
   if (!Array.isArray(payload)) throw new ApiFailure(502, 'O catálogo IGDB retornou dados inválidos.')
 
-  return payload.slice(0, 8).map((value) => {
+  const games = payload.slice(0, candidateLimit).map((value) => {
     if (
       !isRecord(value)
       || typeof value.id !== 'number'
@@ -215,4 +226,14 @@ async function searchIgdb(query: string, clientId: string, accessToken: string):
 
     return { id: value.id, name: value.name, cover, platforms }
   })
+  if (!platform) return games
+
+  const normalizedPlatform = normalizePlatform(platform)
+  return games.filter((game) =>
+    game.platforms.some((gamePlatform) => normalizePlatform(gamePlatform) === normalizedPlatform),
+  )
+}
+
+function normalizePlatform(platform: string): string {
+  return platform.toLocaleLowerCase().replace(/[^a-z0-9]/g, '')
 }

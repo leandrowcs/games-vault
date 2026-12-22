@@ -62,7 +62,17 @@ describe('searchIgdbGames', () => {
       coverUrl: 'https://images.igdb.com/cover.jpg',
       platforms: ['PC'],
     }])
-    expect(fetchMock).toHaveBeenCalledWith('/api/games/search?q=Hollow%20Knight', {
+    expect(fetchMock).toHaveBeenCalledWith('/api/games/search?q=Hollow+Knight', {
+      headers: { Authorization: 'Bearer id-token' },
+    })
+  })
+
+  it('includes the selected platform in the catalog search request', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ games: [] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(searchIgdbGames('Stray', 'id-token', 'PlayStation 5')).resolves.toEqual([])
+    expect(fetchMock).toHaveBeenCalledWith('/api/games/search?q=Stray&platform=PlayStation+5', {
       headers: { Authorization: 'Bearer id-token' },
     })
   })
